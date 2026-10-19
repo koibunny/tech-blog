@@ -15,7 +15,7 @@
 {{- else -}}
   {{- $summary = $p.Summary | plainify | chomp | truncate 130 -}}
 {{- end -}}
-<article class="project-card" data-search-card data-search="{{ $p.LinkTitle }} {{ $summary }} {{ delimit $p.Params.stack " " }}">
+<article class="project-card" data-motion-card data-search-card data-search="{{ $p.LinkTitle }} {{ $summary }} {{ delimit $p.Params.stack " " }}">
   <div class="card-visual hue-{{ mod (len $p.LinkTitle) 6 }}">
     <span class="visual-chip">PROJECT</span>
     <span class="mini-rabbit" aria-hidden="true">{{ partial "icon.html" (dict "name" "rabbit") }}</span>

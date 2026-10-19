@@ -263,4 +263,68 @@
       });
     }
   }
+
+  /* ── 8. 首页电影感动效 ──────────────────────────────────────────────
+     只增强首页：指针驱动工作室轻视差，卡片进入视口时依次“发牌”落位。
+     所有隐藏态都由 data-motion-ready 开启，JS 失败时内容仍然完整可见。 */
+  var homeHero = document.querySelector(".is-home .hero");
+  var motionCards = Array.prototype.slice.call(document.querySelectorAll(".is-home [data-motion-card]"));
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (!reduceMotion && homeHero) {
+    var heroFrame = 0;
+    var heroX = 0;
+    var heroY = 0;
+
+    var paintHeroDepth = function () {
+      homeHero.style.setProperty("--hero-x", heroX.toFixed(2) + "px");
+      homeHero.style.setProperty("--hero-y", heroY.toFixed(2) + "px");
+      heroFrame = 0;
+    };
+
+    homeHero.addEventListener("pointermove", function (event) {
+      var rect = homeHero.getBoundingClientRect();
+      heroX = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
+      heroY = ((event.clientY - rect.top) / rect.height - 0.5) * 14;
+      if (!heroFrame) heroFrame = window.requestAnimationFrame(paintHeroDepth);
+    });
+
+    homeHero.addEventListener("pointerleave", function () {
+      heroX = 0;
+      heroY = 0;
+      if (!heroFrame) heroFrame = window.requestAnimationFrame(paintHeroDepth);
+    });
+  }
+
+  if (!reduceMotion && motionCards.length && "IntersectionObserver" in window) {
+    document.documentElement.setAttribute("data-motion-ready", "");
+
+    var cardObserver = new IntersectionObserver(
+      function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-motion-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -7% 0px", threshold: 0.12 }
+    );
+
+    motionCards.forEach(function (card) {
+      cardObserver.observe(card);
+
+      card.addEventListener("pointermove", function (event) {
+        var rect = card.getBoundingClientRect();
+        var x = (event.clientX - rect.left) / rect.width - 0.5;
+        var y = (event.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty("--tilt-x", (-y * 3.2).toFixed(2) + "deg");
+        card.style.setProperty("--tilt-y", (x * 4.2).toFixed(2) + "deg");
+      });
+
+      card.addEventListener("pointerleave", function () {
+        card.style.removeProperty("--tilt-x");
+        card.style.removeProperty("--tilt-y");
+      });
+    });
+  }
 })();

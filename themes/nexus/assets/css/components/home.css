@@ -1,5 +1,7 @@
 /* 首页严格沿用参考稿的木质像素框架、工作室主视觉和奶油纸内容区。 */
 .hero {
+  --hero-x: 0px;
+  --hero-y: 0px;
   position: relative;
   isolation: isolate;
   min-height: 430px;
@@ -11,10 +13,19 @@
 
 .hero-art {
   position: absolute;
-  inset: 0;
+  inset: -10px;
   z-index: -3;
-  background: url("../images/koibunny-home-reference.png") center 48% / cover no-repeat;
+  background-image: image-set(
+    url("../images/koibunny-home-reference.webp") type("image/webp"),
+    url("../images/koibunny-home-reference.png") type("image/png")
+  );
+  background-position: center 48%;
+  background-size: cover;
+  background-repeat: no-repeat;
   filter: saturate(1.06) contrast(1.03);
+  transform: translate3d(calc(var(--hero-x) * -.32), calc(var(--hero-y) * -.32), 0) scale(1.025);
+  transition: transform .8s cubic-bezier(.2,.75,.2,1);
+  will-change: transform;
 }
 
 .hero::before {
@@ -27,7 +38,85 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(8,47,74,.05));
+  background:
+    radial-gradient(circle at calc(50% + var(--hero-x)) calc(32% + var(--hero-y)), rgba(255,246,185,.12), transparent 28%),
+    linear-gradient(180deg, rgba(255,255,255,.02), rgba(8,47,74,.07));
+}
+
+.hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-glow {
+  position: absolute;
+  display: block;
+  border: 2px solid rgba(255,245,181,.54);
+  box-shadow: 0 0 18px rgba(255,204,91,.32), inset 0 0 14px rgba(255,255,255,.22);
+  transform: translate3d(calc(var(--hero-x) * var(--depth, .5)), calc(var(--hero-y) * var(--depth, .5)), 0) rotate(45deg);
+  transition: transform .7s cubic-bezier(.2,.75,.2,1);
+}
+
+.hero-glow-one {
+  --depth: .45;
+  top: 20%;
+  left: 8%;
+  width: 22px;
+  height: 22px;
+}
+
+.hero-glow-two {
+  --depth: -.3;
+  right: 7%;
+  bottom: 18%;
+  width: 14px;
+  height: 14px;
+}
+
+.hero-pixel {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #fff5ad;
+  box-shadow: 0 0 10px rgba(255,230,116,.9);
+  transform: translate3d(calc(var(--hero-x) * var(--depth, .7)), calc(var(--hero-y) * var(--depth, .7)), 0);
+}
+
+.hero-pixel-one { --depth: .8; top: 16%; left: 27%; }
+.hero-pixel-two { --depth: -.65; top: 24%; right: 20%; width: 4px; height: 4px; }
+.hero-pixel-three { --depth: .5; bottom: 13%; left: 37%; width: 5px; height: 5px; }
+
+.hero-hud {
+  position: absolute;
+  z-index: 1;
+  right: 22px;
+  bottom: 15px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 10px;
+  color: rgba(255,252,232,.92);
+  background: rgba(10,23,55,.72);
+  border: 2px solid rgba(255,248,220,.5);
+  box-shadow: 3px 3px 0 rgba(48,30,28,.58);
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  transform: translate3d(calc(var(--hero-x) * .22), calc(var(--hero-y) * .22), 0);
+  transition: transform .7s cubic-bezier(.2,.75,.2,1);
+}
+
+.hero-hud i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  background: #87ed8a;
+  box-shadow: 0 0 0 2px rgba(135,237,138,.2), 0 0 8px rgba(135,237,138,.9);
 }
 
 .hero-copy {
@@ -37,6 +126,8 @@
   margin-left: clamp(300px, 31vw, 520px);
   text-align: center;
   font-family: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  transform: translate3d(calc(var(--hero-x) * .12), calc(var(--hero-y) * .12), 0);
+  transition: transform .7s cubic-bezier(.2,.75,.2,1);
 }
 
 .hero-copy > * + * { margin-top: 12px; }
@@ -83,6 +174,23 @@
   text-shadow: 2px 2px 0 #0a1432, 5px 5px 0 rgba(104,39,14,.84);
 }
 
+.hero-title em,
+.hero-title strong {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+}
+
+.hero-title em::after,
+.hero-title strong::after {
+  content: "";
+  position: absolute;
+  inset: -25% -55%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.9) 49%, transparent 61%);
+  transform: translateX(-70%) skewX(-12deg);
+}
+
 .hero-lead {
   display: grid;
   justify-items: center;
@@ -118,6 +226,8 @@
   color: #e6a312;
   font-size: 1.15em;
 }
+
+.note-text { min-width: 0; }
 
 .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
@@ -250,6 +360,7 @@
     background: linear-gradient(180deg, rgba(255,248,225,.9), rgba(255,248,225,.77));
   }
   .hero-art { background-position: center top; }
+  .hero-hud { display: none; }
   .hero-copy { width: min(720px, 100%); margin-inline: auto; }
   .hero-slogan { white-space: normal; }
   .category-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -263,9 +374,41 @@
   .hero-slogan { font-size: clamp(2.1rem, 10vw, 2.65rem); -webkit-text-stroke-width: 4px; text-shadow: 2px 2px 0 #0a1432, 4px 4px 0 rgba(76,34,22,.78); }
   .hero-slogan > span { display: block; }
   .hero-lead span { display: inline; }
+  .note-banner { width: 100%; text-align: center; }
   .hero-actions { display: grid; }
   .category-strip { grid-template-columns: minmax(0, 1fr); }
   .about-panel { grid-template-columns: minmax(0,1fr); text-align: center; }
   .about-rabbit { margin-inline: auto; }
   .about-panel > .btn { grid-column: 1; justify-self: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-glow-one { animation: hero-float 4.8s ease-in-out infinite; }
+  .hero-glow-two { animation: hero-float 5.8s ease-in-out -1.7s infinite reverse; }
+  .hero-pixel { animation: hero-blink 2.8s steps(2, end) infinite; }
+  .hero-pixel-two { animation-delay: -.8s; }
+  .hero-pixel-three { animation-delay: -1.6s; }
+  .hero-hud i { animation: lab-pulse 1.8s steps(2, end) infinite; }
+  .hero-title em::after,
+  .hero-title strong::after { animation: title-sheen .9s 1.05s cubic-bezier(.2,.75,.2,1) both; }
+
+  @keyframes hero-float {
+    0%, 100% { margin-top: 0; }
+    50% { margin-top: -8px; }
+  }
+
+  @keyframes hero-blink {
+    0%, 72%, 100% { opacity: .92; }
+    76%, 88% { opacity: .28; }
+  }
+
+  @keyframes lab-pulse {
+    0%, 70%, 100% { opacity: 1; }
+    74%, 84% { opacity: .35; }
+  }
+
+  @keyframes title-sheen {
+    from { transform: translateX(-70%) skewX(-12deg); }
+    to { transform: translateX(70%) skewX(-12deg); }
+  }
 }

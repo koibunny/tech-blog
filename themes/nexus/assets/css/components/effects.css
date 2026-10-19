@@ -50,6 +50,46 @@
       transform: none;
     }
   }
+
+  html[data-motion-ready] .is-home .motion-deck [data-motion-card] {
+    animation: none;
+    opacity: 0;
+    transform: perspective(900px) translate3d(0, 42px, 0) rotateZ(var(--deal-rotate, -1.5deg)) rotateX(3deg);
+    transform-origin: 50% 100%;
+  }
+
+  html[data-motion-ready] .is-home .motion-deck [data-motion-card].is-motion-visible {
+    opacity: 1;
+    transform: perspective(900px) translate3d(0, 0, 0) rotateZ(0) rotateX(0);
+    transition:
+      opacity .45s ease var(--deal-delay, 0ms),
+      transform .68s cubic-bezier(.16,.82,.22,1.12) var(--deal-delay, 0ms),
+      box-shadow .18s ease;
+  }
+
+  .is-home .motion-deck [data-motion-card]:nth-child(2) { --deal-delay: 75ms; --deal-rotate: 1.6deg; }
+  .is-home .motion-deck [data-motion-card]:nth-child(3) { --deal-delay: 150ms; --deal-rotate: -1.1deg; }
+  .is-home .motion-deck [data-motion-card]:nth-child(4) { --deal-delay: 225ms; --deal-rotate: 1.25deg; }
+
+  .is-home .motion-deck [data-motion-card].is-motion-visible:hover {
+    transform: perspective(900px) translate3d(0, -7px, 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+
+  .is-home [data-motion-card]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(112deg, transparent 32%, rgba(255,255,255,.42) 48%, transparent 64%);
+    transform: translateX(-125%);
+  }
+
+  .is-home [data-motion-card]:hover::before {
+    transform: translateX(125%);
+    transition: transform .62s cubic-bezier(.2,.7,.2,1);
+  }
 }
 
 /* 硬阴影的按钮在键盘聚焦时给一个更明显的像素描边 */
