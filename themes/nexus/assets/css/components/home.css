@@ -227,17 +227,8 @@
 .hero-title strong {
   position: relative;
   display: inline-block;
-  overflow: hidden;
-}
-
-.hero-title em::after,
-.hero-title strong::after {
-  content: "";
-  position: absolute;
-  inset: -25% -55%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.9) 49%, transparent 61%);
-  transform: translateX(-70%) skewX(-12deg);
+  vertical-align: -.08em;
+  overflow: visible;
 }
 
 .hero-lead {
@@ -439,9 +430,6 @@
   .hero-pixel-two { animation-delay: -.8s; }
   .hero-pixel-three { animation-delay: -1.6s; }
   .hero-hud i { animation: lab-pulse 1.8s steps(2, end) infinite; }
-  .hero-title em::after,
-  .hero-title strong::after { animation: title-sheen .9s 1.05s cubic-bezier(.2,.75,.2,1) both; }
-
   @keyframes hero-float {
     0%, 100% { margin-top: 0; }
     50% { margin-top: -8px; }
@@ -455,10 +443,5 @@
   @keyframes lab-pulse {
     0%, 70%, 100% { opacity: 1; }
     74%, 84% { opacity: .35; }
-  }
-
-  @keyframes title-sheen {
-    from { transform: translateX(-70%) skewX(-12deg); }
-    to { transform: translateX(70%) skewX(-12deg); }
   }
 }
