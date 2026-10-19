@@ -2,7 +2,14 @@
   {{- $posts := (where site.RegularPages "Section" "posts").ByDate.Reverse -}}
   {{- $projects := (where site.RegularPages "Section" "projects").ByWeight -}}
 
-  <section class="hero" id="home">
+  <nav class="motion-rail" aria-label="首页章节导航" data-motion-rail>
+    <a href="#home" data-motion-link="home"><span>工作室</span><i aria-hidden="true"></i></a>
+    <a href="#latest-notes" data-motion-link="latest-notes"><span>最新文章</span><i aria-hidden="true"></i></a>
+    {{- with $projects }}<a href="#selected-work" data-motion-link="selected-work"><span>项目实践</span><i aria-hidden="true"></i></a>{{ end }}
+    <a href="#about-koibunny" data-motion-link="about-koibunny"><span>关于锦鲤兔</span><i aria-hidden="true"></i></a>
+  </nav>
+
+  <section class="hero" id="home" data-motion-section>
     <div class="hero-art" aria-hidden="true" data-hero-depth></div>
     <div class="hero-atmosphere" aria-hidden="true">
       <span class="hero-glow hero-glow-one"></span>
@@ -35,7 +42,7 @@
     </div>
   </section>
 
-  <section class="section-block latest-section" id="latest-notes">
+  <section class="section-block latest-section" id="latest-notes" data-motion-section>
     <div class="section-head">
       <div class="section-head-main">
         <p class="section-kicker">LATEST NOTES</p>
@@ -53,7 +60,7 @@
     <div class="empty-state" data-search-empty hidden>{{ partial "icon.html" (dict "name" "rabbit") }}没找到匹配内容，换个关键词试试。</div>
   </section>
 
-  <nav class="category-strip" aria-label="内容分类">
+  <nav class="category-strip" aria-label="内容分类" data-motion-section>
     <a class="category-card svg-button category-experiment" href="{{ partial "site-url.html" (dict "site" site "pageRef" "posts") }}">{{ partial "button-frame.html" (dict "id" "category-experiment" "variant" "cream") }}<span class="button-content"><span class="category-icon" aria-hidden="true">{{ partial "icon.html" (dict "name" "test-tube") }}</span><span class="category-text"><b>可复现实验</b><small>能跑的项目 · 完整步骤</small></span><i aria-hidden="true">›</i></span></a>
     <a class="category-card svg-button category-reading" href="{{ partial "site-url.html" (dict "site" site "pageRef" "posts") }}">{{ partial "button-frame.html" (dict "id" "category-reading" "variant" "cream") }}<span class="button-content"><span class="category-icon" aria-hidden="true">{{ partial "icon.html" (dict "name" "book-open") }}</span><span class="category-text"><b>源码阅读</b><small>读源码 · 写结论 · 画图梳理</small></span><i aria-hidden="true">›</i></span></a>
     <a class="category-card svg-button category-tools" href="{{ partial "site-url.html" (dict "site" site "pageRef" "posts") }}">{{ partial "button-frame.html" (dict "id" "category-tools" "variant" "cream") }}<span class="button-content"><span class="category-icon" aria-hidden="true">{{ partial "icon.html" (dict "name" "tools") }}</span><span class="category-text"><b>踩坑笔记</b><small>问题复盘 · 解决方法 · 避坑指南</small></span><i aria-hidden="true">›</i></span></a>
@@ -61,7 +68,7 @@
   </nav>
 
   {{- with $projects }}
-  <section class="section-block project-section">
+  <section class="section-block project-section" id="selected-work" data-motion-section>
     <div class="section-head">
       <div class="section-head-main"><p class="section-kicker">SELECTED WORK</p><h2 class="section-title">{{ partial "icon.html" (dict "name" "briefcase") }}项目实践</h2></div>
       <a class="section-more" href="{{ partial "site-url.html" (dict "site" site "pageRef" "projects") }}">全部项目 <span aria-hidden="true">→</span></a>
@@ -70,7 +77,7 @@
   </section>
   {{- end }}
 
-  <section class="about-panel">
+  <section class="about-panel" id="about-koibunny" data-motion-section>
     <div class="about-rabbit" aria-hidden="true">{{ partial "icon.html" (dict "name" "rabbit") }}</div>
     <div><p class="section-kicker">ABOUT KoiBunny</p><h2>这是一个给自己长期复用的 AI 笔记库</h2><p>我更关心“为什么能工作”和“怎样复现”，而不是追逐每天的新名词。每篇内容尽量留下代码、流程、上下文和失败记录。</p></div>
     <a class="btn svg-button" href="{{ partial "site-url.html" (dict "site" site "pageRef" "about") }}">{{ partial "button-frame.html" (dict "id" "about-more" "variant" "cream") }}<span class="button-content">认识我 <span aria-hidden="true">→</span></span></a>

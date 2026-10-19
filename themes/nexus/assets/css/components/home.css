@@ -23,10 +23,59 @@
   background-size: cover;
   background-repeat: no-repeat;
   filter: saturate(1.06) contrast(1.03);
-  transform: translate3d(calc(var(--hero-x) * -.32), calc(var(--hero-y) * -.32), 0) scale(1.025);
+  transform: translate3d(calc(var(--hero-x) * -.32), calc((var(--hero-y) * -.32) + var(--hero-scroll-y, 0px)), 0) scale(1.025);
   transition: transform .8s cubic-bezier(.2,.75,.2,1);
   will-change: transform;
 }
+
+.motion-rail {
+  position: fixed;
+  z-index: 20;
+  top: 50%;
+  right: max(12px, calc((100vw - 1640px) / 2 + 12px));
+  display: grid;
+  gap: 5px;
+  transform: translateY(-50%);
+}
+
+.motion-rail a {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  color: #fff9e9;
+}
+
+.motion-rail span {
+  padding: 3px 8px;
+  background: rgba(19,31,56,.88);
+  border: 2px solid rgba(255,249,229,.72);
+  box-shadow: 2px 2px 0 rgba(75,43,31,.58);
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity .16s ease, transform .16s ease;
+}
+
+.motion-rail i {
+  width: 10px;
+  height: 10px;
+  background: #fff7d9;
+  border: 2px solid #5d392c;
+  box-shadow: 2px 2px 0 rgba(51,30,27,.45);
+  transform: rotate(45deg);
+  transition: background-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+.motion-rail a:hover span,
+.motion-rail a:focus-visible span { opacity: 1; transform: none; }
+.motion-rail a.is-current i { background: #ff9c23; box-shadow: 0 0 0 3px rgba(255,216,107,.3), 2px 2px 0 rgba(51,30,27,.45); transform: rotate(45deg) scale(1.25); }
+.motion-rail a:focus-visible { outline: 0; }
+.motion-rail a:focus-visible i { outline: 3px solid var(--navy); outline-offset: 3px; }
 
 .hero::before {
   content: none;
@@ -366,6 +415,7 @@
   .category-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .about-panel { grid-template-columns: 110px minmax(0,1fr); }
   .about-panel > .btn { grid-column: 2; justify-self: start; }
+  .motion-rail { display: none; }
 }
 
 @media (max-width: 680px) {

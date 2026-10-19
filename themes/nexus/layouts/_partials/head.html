@@ -38,6 +38,9 @@
 {{- end }}
 <meta name="theme-color" content="#70402b">
 <meta name="color-scheme" content="light">
+{{- if .IsHome }}
+<link rel="preload" as="image" href="{{ `images/koibunny-home-reference.webp` | relURL }}" type="image/webp" fetchpriority="high">
+{{- end }}
 
 {{- /* Open Graph */}}
 <meta property="og:site_name" content="{{ site.Title }}">
