@@ -16,6 +16,15 @@
 
   <nav id="site-nav" class="site-nav" aria-label="主导航" data-nav>
     {{- partial "menu.html" (dict "menuID" "main" "page" .) }}
+    <details class="explore-menu" data-explore-menu>
+      <summary class="explore-toggle svg-button">{{ partial "button-frame.html" (dict "id" "header-explore" "variant" "gold") }}<span class="button-content">{{ partial "icon.html" (dict "name" "book-open") }}探索 <span aria-hidden="true">⌄</span></span></summary>
+      <nav class="explore-links" aria-label="探索小窝与作品">
+        <a href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") }}">{{ partial "icon.html" (dict "name" "home") }}锦鲤兔小窝</a>
+        {{ range slice (dict "ref" "skills" "title" "工具箱" "icon" "tools") (dict "ref" "gallery" "title" "图集" "icon" "image") (dict "ref" "videos" "title" "视频" "icon" "video") }}
+        <a href="{{ partial "site-url.html" (dict "site" site "pageRef" .ref) }}">{{ partial "icon.html" (dict "name" .icon) }}{{ .title }}</a>
+        {{ end }}
+      </nav>
+    </details>
   </nav>
 
   <label class="site-search" aria-label="搜索当前页面内容">

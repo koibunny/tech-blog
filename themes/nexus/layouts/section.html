@@ -1,4 +1,9 @@
 {{ define "main" }}
+{{ if eq .Section "skills" }}
+  {{ partial "skill-section.html" . }}
+{{ else if in (slice "gallery" "videos") .Section }}
+  {{ partial "media-section.html" . }}
+{{ else }}
   {{- $isProject := eq .Section "projects" -}}
   {{- $pages := .Pages.ByDate.Reverse -}}
   {{- if $isProject }}{{ $pages = .Pages.ByWeight }}{{ end -}}
@@ -51,4 +56,5 @@
     {{ partial "pagination.html" . }}
     {{- end }}
   </div>
+{{ end }}
 {{ end }}

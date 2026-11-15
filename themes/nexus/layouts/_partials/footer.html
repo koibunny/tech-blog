@@ -16,6 +16,7 @@
     <div class="footer-col">
       <p class="footer-heading">导航</p>
       {{- partial "menu.html" (dict "menuID" "main" "page" . "class" "footer-menu") }}
+      <a class="footer-cottage-link" href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") }}">锦鲤兔小窝 →</a>
     </div>
     {{- with site.Params.social }}
     <div class="footer-col">

@@ -1,0 +1,43 @@
+{{- $villa := partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") -}}
+<section class="section-block cottage-section" id="koibunny-cottage" data-motion-section>
+  <div class="section-head"><div class="section-head-main"><p class="section-kicker">KOIBUNNY COTTAGE</p><h2 class="section-title">{{ partial "icon.html" (dict "name" "home") }}来小窝坐坐</h2></div></div>
+  <div class="cottage-feature">
+    {{ partial "panel-frame.html" . }}
+    <a class="cottage-preview" href="{{ $villa }}" aria-label="进入锦鲤兔的小窝">
+      <img class="cottage-landscape" src="{{ "images/cottage/villa-garden.png" | relURL }}" alt="锦鲤兔的临湖木结构别墅，花径环绕草坪，池塘上有一座小桥。" width="1600" height="900" loading="lazy" decoding="async">
+      <img class="cottage-rabbit" src="{{ "images/cottage/rabbit-door.png" | relURL }}" alt="锦鲤兔在小窝门口迎接你。" width="1080" height="750" loading="lazy" decoding="async">
+    </a>
+    <div class="cottage-copy">
+      <h3>锦鲤兔的小窝</h3>
+      <p>沿着湖边走走，坐一会儿，和锦鲤兔打个招呼。书架、相册与放映室还在等第一批内容。</p>
+      <a class="btn btn-primary svg-button cottage-enter" href="{{ $villa }}">{{ partial "button-frame.html" (dict "id" "cottage-enter" "variant" "gold") }}<span class="button-content">进入小窝 <span aria-hidden="true">→</span></span></a>
+      <nav class="cottage-content-links" aria-label="主站内容入口">
+        {{ range slice (dict "name" "主站 · SKILL" "ref" "skills" "icon" "book-open") (dict "name" "主站 · 笔记" "ref" "posts" "icon" "article") (dict "name" "主站 · 图集" "ref" "gallery" "icon" "image") (dict "name" "主站 · 视频" "ref" "videos" "icon" "video") }}
+        <a href="{{ partial "site-url.html" (dict "site" site "pageRef" .ref) }}">{{ partial "icon.html" (dict "name" .icon) }}<span>{{ .name }}</span></a>
+        {{ end }}
+      </nav>
+    </div>
+  </div>
+</section>
+<section class="section-block gateway-section" id="explore-content" aria-label="工具箱、图集与视频" data-motion-section>
+  <div class="gateway-grid">
+    {{- $skills := where site.RegularPages "Section" "skills" -}}
+    {{- $albums := where site.RegularPages "Section" "gallery" -}}
+    {{- $videos := where site.RegularPages "Section" "videos" -}}
+    {{- $entries := slice
+      (dict "title" "工具箱" "ref" "skills" "kind" "tools" "icon" "tools" "headline" "实用工具与技能" "status" (printf "收录 %d 项工具介绍" (len $skills)) "action" "进入工具箱")
+      (dict "title" "图集" "ref" "gallery" "kind" "gallery" "icon" "image" "headline" (cond (gt (len $albums) 0) "收藏湖边的每一帧" "相册还在等第一组画面") "status" (cond (gt (len $albums) 0) (printf "已发布 %d 本图集" (len $albums)) "暂无已发布图集") "action" "进入图集")
+      (dict "title" "视频" "ref" "videos" "kind" "videos" "icon" "video" "headline" (cond (gt (len $videos) 0) "湖边放映，等你入座" "第一部影片还在路上") "status" (cond (gt (len $videos) 0) (printf "已发布 %d 个视频" (len $videos)) "暂无已发布视频") "action" "进入视频") -}}
+    {{ range $entries }}
+    <article class="gateway-card">
+      {{ partial "panel-frame.html" . }}
+      <h2 class="gateway-title">{{ partial "icon.html" (dict "name" .icon) }}{{ .title }}</h2>
+      <div class="gateway-body">
+        {{ partial "gateway-art.html" .kind }}
+        <h3>{{ .headline }}</h3><p>{{ .status }}</p>
+        <a class="btn svg-button gateway-enter" href="{{ partial "site-url.html" (dict "site" site "pageRef" .ref) }}">{{ partial "button-frame.html" (dict "id" (printf "gateway-%s" .kind) "variant" "cream") }}<span class="button-content">{{ .action }} <span aria-hidden="true">→</span></span></a>
+      </div>
+    </article>
+    {{ end }}
+  </div>
+</section>

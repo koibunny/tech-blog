@@ -1,0 +1,23 @@
+{{- $gallery := eq .Section "gallery" -}}
+<div class="wrap page-pad">
+  <header class="page-head">
+    <p class="eyebrow">{{ if $gallery }}画面收藏{{ else }}湖边放映室{{ end }}</p>
+    <h1 class="page-head-title">{{ .Title }}</h1>
+    <p class="page-head-lead">{{ .Description }}</p>
+    <div class="prose">{{ .Content }}</div>
+    <p class="page-head-meta">{{ len .RegularPages }} {{ if $gallery }}本图集{{ else }}个视频{{ end }}</p>
+  </header>
+  {{ if .RegularPages }}
+  <div class="media-grid">
+    {{ range .RegularPages.ByDate.Reverse }}
+    {{ $cover := partial "media-url.html" (dict "page" . "src" (cond $gallery .Params.cover .Params.poster)) }}
+    <article class="media-card">
+      <a class="media-cover" href="{{ .RelPermalink }}">{{ if $cover }}<img src="{{ $cover }}" alt="{{ .Title }}" loading="lazy">{{ else }}<span aria-hidden="true">{{ if $gallery }}▧{{ else }}▷{{ end }}</span>{{ end }}</a>
+      <div class="media-card-body"><p class="eyebrow">{{ .Date.Format "2006.01.02" }}{{ with .Params.duration }} · {{ . }}{{ end }}</p><h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p>{{ .Description }}</p></div>
+    </article>
+    {{ end }}
+  </div>
+  {{ else }}
+  <div class="media-empty"><span aria-hidden="true">{{ if $gallery }}▧{{ else }}▷{{ end }}</span><h2>{{ if $gallery }}相册还在等第一组画面{{ else }}第一部影片还在路上{{ end }}</h2><p>{{ if $gallery }}这里还没有发布图集。{{ else }}这里还没有发布视频。{{ end }}</p><a href="{{ site.Home.RelPermalink }}">先回首页逛逛 →</a></div>
+  {{ end }}
+</div>

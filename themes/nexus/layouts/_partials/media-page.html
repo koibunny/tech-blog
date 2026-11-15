@@ -1,0 +1,9 @@
+{{- $gallery := eq .Section "gallery" -}}
+<div class="wrap page-pad"><nav class="breadcrumb" aria-label="面包屑"><a href="{{ site.Home.RelPermalink }}">首页</a><span>/</span><a href="{{ .CurrentSection.RelPermalink }}">{{ if $gallery }}图集{{ else }}视频{{ end }}</a><span>/</span><span>{{ .Title }}</span></nav>
+<article class="media-detail"><header class="page-head"><p class="eyebrow">{{ .Date.Format "2006年01月02日" }}{{ with .Params.duration }} · {{ . }}{{ end }}</p><h1 class="page-head-title">{{ .Title }}</h1><p class="page-head-lead">{{ .Description }}</p></header>
+{{ if $gallery }}
+<div class="media-photo-list">{{ $page := . }}{{ range .Params.images }}{{ $src := partial "media-url.html" (dict "page" $page "src" .src) }}{{ if $src }}<figure><a href="{{ $src }}" target="_blank" rel="noopener noreferrer"><img src="{{ $src }}" alt="{{ .alt | default $page.Title }}" loading="lazy"></a>{{ with .caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end }}{{ end }}</div>
+{{ else }}
+{{ $poster := partial "media-url.html" (dict "page" . "src" .Params.poster) }}{{ $src := partial "media-url.html" (dict "page" . "src" .Params.video) }}
+{{ if $src }}<video class="media-player" controls preload="none" playsinline{{ with $poster }} poster="{{ . }}"{{ end }}><source src="{{ $src }}">浏览器暂时不支持此视频，可<a href="{{ $src }}">打开视频文件</a>。</video>{{ else if .Params.external }}<div class="media-empty"><p>这段视频在外部平台播放。</p><a href="{{ .Params.external }}" target="_blank" rel="noopener noreferrer">打开播放页面 ↗</a></div>{{ else }}<div class="media-empty">视频文件暂时没有准备好。</div>{{ end }}
+{{ end }}<div class="prose">{{ .Content }}</div></article></div>

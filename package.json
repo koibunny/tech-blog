@@ -1,0 +1,8 @@
+{
+  "name": "koibunny-website",
+  "private": true,
+  "scripts": {
+    "build:cottage": "node scripts/package-cottage.mjs",
+    "check:release": "node scripts/check-release.mjs"
+  }
+}

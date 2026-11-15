@@ -4,9 +4,11 @@
 
   <nav class="motion-rail" aria-label="首页章节导航" data-motion-rail>
     <a href="#home" data-motion-link="home"><span>工作室</span><i aria-hidden="true"></i></a>
+    <a href="#about-koibunny" data-motion-link="about-koibunny"><span>关于锦鲤兔</span><i aria-hidden="true"></i></a>
+    <a href="#koibunny-cottage" data-motion-link="koibunny-cottage"><span>小窝</span><i aria-hidden="true"></i></a>
+    <a href="#explore-content" data-motion-link="explore-content"><span>工具箱 · 图集 · 视频</span><i aria-hidden="true"></i></a>
     <a href="#latest-notes" data-motion-link="latest-notes"><span>最新文章</span><i aria-hidden="true"></i></a>
     {{- with $projects }}<a href="#selected-work" data-motion-link="selected-work"><span>项目实践</span><i aria-hidden="true"></i></a>{{ end }}
-    <a href="#about-koibunny" data-motion-link="about-koibunny"><span>关于锦鲤兔</span><i aria-hidden="true"></i></a>
   </nav>
 
   <section class="hero" id="home" data-motion-section>
@@ -41,6 +43,14 @@
       </div>
     </div>
   </section>
+
+  <section class="about-panel" id="about-koibunny" data-motion-section>
+    <div class="about-rabbit" aria-hidden="true">{{ partial "icon.html" (dict "name" "rabbit") }}</div>
+    <div><p class="section-kicker">ABOUT KoiBunny</p><h2>这是一个给自己长期复用的 AI 笔记库</h2><p>我更关心“为什么能工作”和“怎样复现”，而不是追逐每天的新名词。每篇内容尽量留下代码、流程、上下文和失败记录。</p></div>
+    <a class="btn svg-button" href="{{ partial "site-url.html" (dict "site" site "pageRef" "about") }}">{{ partial "button-frame.html" (dict "id" "about-more" "variant" "cream") }}<span class="button-content">认识我 <span aria-hidden="true">→</span></span></a>
+  </section>
+
+  {{ partial "cottage-home.html" . }}
 
   <section class="section-block latest-section" id="latest-notes" data-motion-section>
     <div class="section-head">
@@ -77,9 +87,5 @@
   </section>
   {{- end }}
 
-  <section class="about-panel" id="about-koibunny" data-motion-section>
-    <div class="about-rabbit" aria-hidden="true">{{ partial "icon.html" (dict "name" "rabbit") }}</div>
-    <div><p class="section-kicker">ABOUT KoiBunny</p><h2>这是一个给自己长期复用的 AI 笔记库</h2><p>我更关心“为什么能工作”和“怎样复现”，而不是追逐每天的新名词。每篇内容尽量留下代码、流程、上下文和失败记录。</p></div>
-    <a class="btn svg-button" href="{{ partial "site-url.html" (dict "site" site "pageRef" "about") }}">{{ partial "button-frame.html" (dict "id" "about-more" "variant" "cream") }}<span class="button-content">认识我 <span aria-hidden="true">→</span></span></a>
-  </section>
+
 {{ end }}

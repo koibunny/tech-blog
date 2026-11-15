@@ -114,3 +114,22 @@ enableGitInfo = true
     startLevel = 2
     endLevel = 3
     ordered = false
+
+# Published content index for traditional pages; the cottage has its own empty catalog.
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']
+
+[[menus.main]]
+  name = '图集'
+  pageRef = '/gallery'
+  weight = 32
+[[menus.main]]
+  name = '视频'
+  pageRef = '/videos'
+  weight = 34
+
+
+[[menus.main]]
+  name = 'SKILL'
+  pageRef = '/skills'
+  weight = 31

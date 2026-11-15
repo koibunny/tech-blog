@@ -49,4 +49,6 @@
   <symbol id="sprout" viewBox="0 0 32 32">
     <path d="M16 29V14" stroke="#3d291e" stroke-width="3"/><path d="M15 16C7 17 3 13 4 6c7-1 12 3 11 10Z" fill="#47c84d" stroke="#3d291e" stroke-width="2"/><path d="M17 14c0-7 5-11 12-10 1 7-4 11-12 10Z" fill="#78d933" stroke="#3d291e" stroke-width="2"/><path d="M9 29h14" stroke="#3d291e" stroke-width="3"/><path d="M7 8c3 1 5 3 7 6m12-8c-3 1-6 4-8 7" stroke="#b7ed5d" stroke-width="1.5"/>
   </symbol>
+  <symbol id="image" viewBox="0 0 32 32"><path d="M3 5h26v23H3Z" fill="#fff3cd" stroke="#40251f" stroke-width="3"/><path d="m5 24 7-10 6 7 5-5 4 8Z" fill="#6caf73"/><path d="M21 9h5v5h-5Z" fill="#ffbd42"/></symbol>
+  <symbol id="video" viewBox="0 0 32 32"><path d="M3 5h26v22H3Z" fill="#77bce0" stroke="#40251f" stroke-width="3"/><path d="m13 10 10 6-10 6Z" fill="#fff4cb"/><path d="M9 30h14" stroke="#40251f" stroke-width="3"/></symbol>
 </svg>

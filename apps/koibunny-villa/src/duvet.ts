@@ -1,0 +1,9 @@
+import * as T from 'three';
+export function createDuvet(parent:T.Group,texture:T.Texture,offset=0){
+ const geometry=new T.PlaneGeometry(2.6,2.4,32,30);geometry.rotateX(-Math.PI/2);
+ const base=Float32Array.from(geometry.getAttribute('position').array),material=new T.MeshLambertMaterial({color:'#edc669',map:texture,side:T.DoubleSide}),mesh=new T.Mesh(geometry,material);mesh.name='bed-draped-duvet';mesh.position.set(3.3,4.79+offset,9.1);mesh.castShadow=mesh.receiveShadow=true;parent.add(mesh);
+ const thread=new T.LineBasicMaterial({color:'#fff0bf'}),stitchGeometry=new T.BufferGeometry(),stitches=new T.LineSegments(stitchGeometry,thread);stitches.position.copy(mesh.position);parent.add(stitches);let current=-1;
+ const height=(x:number,z:number,b:number)=>.58*b*Math.exp(-Math.pow(x/.64,2))*Math.exp(-Math.pow((z+.44)/1.05,6));
+ function update(blend:number){const b=T.MathUtils.clamp(blend,0,1);if(Math.abs(b-current)<.001)return;current=b;const p=geometry.getAttribute('position');for(let i=0;i<p.count;i++)p.setY(i,base[i*3+1]+height(base[i*3],base[i*3+2],b));p.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingSphere();geometry.computeBoundingBox();const lines:number[]=[];for(const x of [-1.16,-.8,-.4,0,.4,.8,1.16])for(let j=0;j<30;j++){const a=-1.16+j*2.32/30,c=-1.16+(j+1)*2.32/30;lines.push(x,height(x,a,b)+.008,a,x,height(x,c,b)+.008,c);}for(const z of [-1.12,-.68,-.24,.20,.64,1.08])for(let j=0;j<32;j++){const a=-1.24+j*2.48/32,c=-1.24+(j+1)*2.48/32;lines.push(a,height(a,z,b)+.008,z,c,height(c,z,b)+.008,z);}stitchGeometry.setAttribute('position',new T.Float32BufferAttribute(lines,3));stitchGeometry.computeBoundingSphere();}
+ update(0);return{update,snapshot:()=>({blend:current,bounds:{min:geometry.boundingBox!.min.clone().add(mesh.position).toArray(),max:geometry.boundingBox!.max.clone().add(mesh.position).toArray()},centreHeight:4.79+offset+height(0,-.44,current),neckEdgeZ:7.9})};
+}

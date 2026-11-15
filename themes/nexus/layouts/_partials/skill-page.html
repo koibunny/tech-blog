@@ -1,0 +1,5 @@
+<div class="wrap page-pad"><nav class="breadcrumb" aria-label="面包屑"><a href="{{ site.Home.RelPermalink }}">首页</a><span>/</span><a href="{{ .CurrentSection.RelPermalink }}">SKILL 技能库</a><span>/</span><span>{{ .Title }}</span></nav>
+<div class="article-grid"><article class="article"><header class="article-header"><p class="eyebrow">AGENT SKILL</p><h1 class="article-title">{{ .Title }}</h1><p class="article-lead">{{ .Description }}</p><p>{{ .Params.availability }}</p><ul class="stack">{{ range .Params.tags }}<li>{{ . }}</li>{{ end }}</ul></header><div class="prose">{{ .Content }}</div><footer class="article-footer">
+{{ with .Params.repo }}<p><a href="{{ . }}" target="_blank" rel="noopener noreferrer">查看技能源码 ↗</a></p>{{ end }}
+{{ with partial "media-url.html" (dict "page" . "src" .Params.package) }}<p><a href="{{ . }}">下载技能包</a></p>{{ end }}
+{{ with .Params.source_page }}<p><a href="{{ . | relURL }}">原项目说明 →</a></p>{{ end }}</footer></article>{{ partial "toc.html" . }}</div></div>

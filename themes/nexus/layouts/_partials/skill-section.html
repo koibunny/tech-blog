@@ -1,0 +1,11 @@
+<div class="wrap page-pad">
+  <header class="page-head"><p class="eyebrow">SKILL LIBRARY</p><h1 class="page-head-title">{{ .Title }}</h1><p class="page-head-lead">{{ .Description }}</p><div class="prose page-head-intro">{{ .Content }}</div><p class="page-head-meta">{{ len .RegularPages }} 个已公开介绍的 SKILL</p></header>
+  <div class="project-grid">
+  {{ range .RegularPages.ByWeight }}
+    <article class="project-card">
+      <div class="card-visual hue-{{ mod (len .Title) 6 }}"><span class="visual-chip">SKILL</span><span class="mini-rabbit" aria-hidden="true">{{ partial "icon.html" (dict "name" "article") }}</span></div>
+      <div class="project-card-body"><h2 class="project-card-title"><a class="project-card-link" href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p class="project-card-desc">{{ .Description }}</p><ul class="stack">{{ range .Params.tags }}<li>{{ . }}</li>{{ end }}</ul><p>{{ .Params.availability }}</p><div class="project-card-links"><a class="svg-button" href="{{ .RelPermalink }}">{{ partial "button-frame.html" (dict "id" (printf "skill-%s" .File.UniqueID) "variant" "cream") }}<span class="button-content">查看技能 →</span></a></div></div>
+    </article>
+  {{ else }}<p>暂时还没有公开的 SKILL。</p>{{ end }}
+  </div>
+</div>

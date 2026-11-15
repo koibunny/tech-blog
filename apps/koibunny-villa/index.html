@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="koibunny-site-base" content="../../"><meta name="theme-color" content="#367a66"><link rel="icon" href="./favicon.svg"><title>锦鲤兔的小窝 · 临湖别墅</title></head>
+<body>
+<main id="world" aria-label="锦鲤兔的临湖别墅"><canvas id="canvas" aria-label="点击地面带锦鲤兔走动，按住鼠标右键转动镜头"></canvas></main>
+<header class="hud"><div class="brand"><span class="carrot" aria-hidden="true">✦</span><div><strong>锦鲤兔的小窝</strong><small>湖畔日常 · 锦鲤兔小窝</small></div></div><nav aria-label="场景控制"><button id="camera" aria-label="切换到第一人称">◉ <span>第一人称</span></button><button id="wave" aria-label="打个招呼" title="打个招呼">👋</button><button id="settings" aria-label="小窝设置">⚙</button><button id="help" aria-label="查看操作说明">?</button><a href="../../" aria-label="返回锦鲤兔主站">↗ <span>返回网站</span></a></nav></header>
+<div class="location" aria-live="polite"><i></i><span id="location">玄关 · 湖风从窗边吹进来</span></div>
+<div id="action-status" role="status" hidden></div>
+<div id="hint" class="object-hint" hidden><button id="interact"><span id="hint-label"></span><small>点击互动</small></button></div>
+<div id="welcome" class="welcome"><span class="sun">☀</span><div><strong>欢迎回到湖边的小窝</strong><p>点地面走走，按住右键环顾。<br>东侧木阶通往二层书房和屋顶花架。</p></div><button id="dismiss-welcome" aria-label="关闭欢迎提示">×</button></div>
+<div id="toast" role="status" hidden></div>
+<div id="loading"><div class="loader-rabbit">🐰</div><strong>推开小窝的门…</strong><p>正在铺好木地板，等一阵湖风。</p></div>
+<dialog id="panel" aria-labelledby="panel-title"><button id="close-panel" class="close" aria-label="关闭面板">×</button><small id="panel-kicker">锦鲤兔的小窝</small><h1 id="panel-title"></h1><div id="panel-body"></div></dialog>
+<div id="fallback" hidden><h1>先在窗边歇一会儿</h1><p>这台设备暂时没能打开立体小窝。你仍可返回网站阅读内容，或重试。重新进入会回到玄关。</p><button id="retry">再试一次</button><nav class="fallback-content-links" aria-label="普通网页内容"><a href="../../posts/">笔记文章</a><a href="../../projects/">项目实践</a><a href="../../skills/">工具箱</a><a href="../../gallery/">图集</a><a href="../../videos/">视频</a></nav><a href="../../">返回锦鲤兔网站</a></div>
+<noscript><div class="nojs">请开启 JavaScript 进入立体小窝，或<a href="../../">返回网站</a>。</div></noscript>
+<script type="module" src="./src/main.ts"></script></body></html>

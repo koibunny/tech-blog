@@ -1,5 +1,5 @@
 # ── Hugo 生成物：只提交源文件，不提交构建结果 ────────────────────────────────
-public/
+/public/
 resources/
 .hugo_build.lock
 
@@ -11,3 +11,9 @@ desktop.ini
 .vscode/
 *.swp
 *~
+
+# Villa build output and local tooling
+apps/koibunny-villa/node_modules/
+apps/koibunny-villa/dist/
+static/play/koibunny-villa/
+.hugo_cache/

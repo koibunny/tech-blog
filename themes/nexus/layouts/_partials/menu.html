@@ -21,12 +21,16 @@
   "首页" "home"
   "笔记文章" "article"
   "项目实践" "briefcase"
+  "SKILL" "article"
+  "图集" "image"
+  "视频" "video"
   "标签" "tag"
   "关于我" "rabbit"
 -}}
 {{- with index site.Menus .menuID -}}
 <ul class="{{ $class }}">
   {{- range $index, $entry := . -}}
+    {{- if or (ne $class "menu") (not (in (slice "SKILL" "图集" "视频") .Name)) -}}
     {{- $active := or ($page.IsMenuCurrent .Menu .) ($page.HasMenuCurrent .Menu .) -}}
     {{- $url := .URL -}}
     {{- with .Page }}{{ $url = .RelPermalink }}{{ end -}}
@@ -39,6 +43,7 @@
         <span class="button-content">{{ partial "icon.html" (dict "name" $icon "class" "menu-icon") }}{{ .Name }}</span>
       </a>
     </li>
+    {{- end -}}
   {{- end -}}
 </ul>
 {{- end -}}

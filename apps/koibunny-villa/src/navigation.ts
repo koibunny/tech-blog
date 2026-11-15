@@ -1,0 +1,49 @@
+import {GARDEN_POND,GARDEN_BRIDGE,gardenWater,gardenBridgeHeight} from './garden-layout.ts';
+export type Point=[number,number];
+export interface Block {x:number;z:number;w:number;d:number;bottom?:number;top?:number}
+export const RADIUS=.29,STEP=.35;
+const X0=-27.5,Z0=-17,NX=158,NZ=135;
+export function floorHeight(x:number,z:number):number{
+ return gardenBridgeHeight(x,z);
+}
+export function createNavigation(blocks:Block[],options:{allowed?:(p:Point)=>boolean;water?:boolean}={}){
+ function free(p:Point):boolean{
+  const [x,z]=p;if(x<X0+.4||x>27||z<Z0+.4||z>29.4||options.allowed&&!options.allowed(p))return false;
+  const b=GARDEN_BRIDGE,bridge=x>=b.x0&&x<=b.x1&&Math.abs(z-b.z)<b.width/2-RADIUS;
+  if(options.water!==false&&!bridge&&gardenWater(x,z,.18))return false;
+  for(const b of blocks)if(Math.abs(x-b.x)<b.w/2+RADIUS&&Math.abs(z-b.z)<b.d/2+RADIUS)return false;
+  return true;
+ }
+ function interval(a:Point,b:Point,minX:number,maxX:number,minZ:number,maxZ:number):[number,number]|null{
+  let low=0,high=1;for(const [axis,min,max]of [[0,minX,maxX],[1,minZ,maxZ]]){const delta=b[axis]-a[axis];if(Math.abs(delta)<1e-10){if(a[axis]<min||a[axis]>max)return null;continue;}let enter=(min-a[axis])/delta,exit=(max-a[axis])/delta;if(enter>exit)[enter,exit]=[exit,enter];low=Math.max(low,enter);high=Math.min(high,exit);if(low>high)return null;}return [low,high];
+ }
+ function line(a:Point,b:Point):boolean{
+  if(!free(a)||!free(b))return false;
+  if(options.allowed){const count=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.08);for(let i=1;i<count;i++)if(!options.allowed([a[0]+(b[0]-a[0])*i/count,a[1]+(b[1]-a[1])*i/count]))return false;}
+  for(const c of blocks)if(interval(a,b,c.x-c.w/2-RADIUS,c.x+c.w/2+RADIUS,c.z-c.d/2-RADIUS,c.z+c.d/2+RADIUS))return false;
+  if(options.water===false)return true;
+  const g=GARDEN_BRIDGE,bridge=interval(a,b,g.x0,g.x1,g.z-g.width/2+RADIUS,g.z+g.width/2-RADIUS);
+  for(const pond of GARDEN_POND){const rx=pond.rx+.18,rz=pond.rz+.18,x=(a[0]-pond.x)/rx,z=(a[1]-pond.z)/rz,dx=(b[0]-a[0])/rx,dz=(b[1]-a[1])/rz,A=dx*dx+dz*dz,B=2*(x*dx+z*dz),C=x*x+z*z-1;
+   if(A<1e-16)continue;const discriminant=B*B-4*A*C;if(discriminant<0)continue;
+   const lo=Math.max(0,(-B-Math.sqrt(discriminant))/(2*A)),hi=Math.min(1,(-B+Math.sqrt(discriminant))/(2*A));if(lo>hi)continue;
+   if(!bridge||lo<bridge[0]-1e-9||hi>bridge[1]+1e-9)return false;
+  }return true;
+ }
+ const points:Point[]=[],valid=new Uint8Array(NX*NZ);
+ for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const p:Point=[X0+i*STEP,Z0+j*STEP];points.push(p);valid[j*NX+i]=free(p)?1:0;}
+ function near(p:Point):number{const ix=Math.round((p[0]-X0)/STEP),iz=Math.round((p[1]-Z0)/STEP);let found=-1,d=Infinity;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const x=ix+i,z=iz+j;if(x<0||x>=NX||z<0||z>=NZ)continue;const n=z*NX+x;if(!valid[n])continue;const dist=Math.hypot(p[0]-points[n][0],p[1]-points[n][1]);if(dist<d&&line(p,points[n])){found=n;d=dist;}}return found;}
+ function path(a:Point,b:Point):Point[]|null{
+  if(!free(a)||!free(b))return null;if(line(a,b))return [[...a],[...b]];
+  const start=near(a),end=near(b);if(start<0||end<0)return null;
+  const g=new Float64Array(points.length).fill(Infinity),parent=new Int32Array(points.length).fill(-1),closed=new Uint8Array(points.length);g[start]=0;
+  const heap:Array<[number,number]>=[];
+  const push=(n:number,v:number)=>{heap.push([n,v]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][1]<=v)break;heap[i]=heap[p];i=p;}heap[i]=[n,v];};
+  const pop=()=>{const result=heap[0][0],last=heap.pop()!;if(heap.length){let i=0;while(i*2+1<heap.length){let c=i*2+1;if(c+1<heap.length&&heap[c+1][1]<heap[c][1])c++;if(heap[c][1]>=last[1])break;heap[i]=heap[c];i=c;}heap[i]=last;}return result;};
+  push(start,0);
+  while(heap.length){const n=pop();if(closed[n])continue;if(n===end){const raw:Point[]=[[...b]];let k=end;while(k!==-1){raw.push(points[k]);k=parent[k];}raw.push([...a]);raw.reverse();const smooth:Point[]=[raw[0]];let i=0;while(i<raw.length-1){let next=raw.length-1;while(next>i+1&&!line(raw[i],raw[next]))next--;smooth.push(raw[next]);i=next;}return smooth;}
+   closed[n]=1;const x=n%NX,z=Math.floor(n/NX);
+   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dz)continue;const xx=x+dx,zz=z+dz;if(xx<0||xx>=NX||zz<0||zz>=NZ)continue;const nn=zz*NX+xx;if(!valid[nn]||closed[nn]||!line(points[n],points[nn]))continue;const cost=g[n]+Math.hypot(dx,dz)*STEP;if(cost<g[nn]){g[nn]=cost;parent[nn]=n;push(nn,cost+Math.hypot(points[nn][0]-points[end][0],points[nn][1]-points[end][1]));}}
+  }return null;
+ }
+ return {free,line,path,cellCount:valid.reduce((s,v)=>s+v,0)};
+}

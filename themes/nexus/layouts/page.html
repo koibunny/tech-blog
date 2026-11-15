@@ -1,4 +1,9 @@
 {{ define "main" }}
+{{ if eq .Section "skills" }}
+  {{ partial "skill-page.html" . }}
+{{ else if in (slice "gallery" "videos") .Section }}
+  {{ partial "media-page.html" . }}
+{{ else }}
   {{- $isProject := eq .Section "projects" -}}
   {{- $dateFormat := site.Params.dateFormat | default "2006年1月2日" -}}
   <div class="wrap page-pad">
@@ -76,4 +81,5 @@
   </div>
 
   {{- partial "prevnext.html" . }}
+{{ end }}
 {{ end }}

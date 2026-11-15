@@ -1,0 +1,24 @@
+{{- $articles := slice -}}{{- $projects := slice -}}{{- $albums := slice -}}{{- $videos := slice -}}{{- $skills := slice -}}
+{{- range site.RegularPages.ByDate.Reverse -}}
+  {{- $item := dict "id" .File.UniqueID "title" .Title "summary" (.Description | default (.Summary | plainify)) "date" (.Date.Format "2006-01-02") "tags" (.Params.tags | default slice) "url" .RelPermalink "html" (string .Content) -}}
+  {{- if eq .Section "posts" -}}{{- $articles = $articles | append $item -}}
+  {{- else if eq .Section "projects" -}}{{- $projects = $projects | append $item -}}
+  {{- else if eq .Section "skills" -}}
+    {{- $skills = $skills | append (merge $item (dict "availability" (.Params.availability | default "") "repo" (.Params.repo | default "") "download" (partial "media-url.html" (dict "page" . "src" .Params.package)))) -}}
+  {{- else if eq .Section "gallery" -}}
+    {{- $page := . -}}{{- $images := slice -}}
+    {{- range .Params.images -}}
+      {{- $src := partial "media-url.html" (dict "page" $page "src" .src) -}}
+      {{- $thumb := partial "media-url.html" (dict "page" $page "src" (.thumb | default .src)) -}}
+      {{- if $src -}}{{- $images = $images | append (dict "src" $src "thumb" $thumb "alt" (.alt | default $page.Title) "caption" (.caption | default "")) -}}{{- end -}}
+    {{- end -}}
+    {{- $cover := partial "media-url.html" (dict "page" . "src" .Params.cover) -}}
+    {{- $albums = $albums | append (merge $item (dict "cover" $cover "images" $images)) -}}
+  {{- else if eq .Section "videos" -}}
+    {{- $poster := partial "media-url.html" (dict "page" . "src" .Params.poster) -}}
+    {{- $media := partial "media-url.html" (dict "page" . "src" .Params.video) -}}
+    {{- $external := .Params.external | default "" -}}
+    {{- $videos = $videos | append (merge $item (dict "poster" $poster "media" $media "external" $external "duration" (.Params.duration | default ""))) -}}
+  {{- end -}}
+{{- end -}}
+{{- dict "schemaVersion" 1 "siteBase" site.Home.RelPermalink "articles" $articles "projects" $projects "albums" $albums "videos" $videos "skills" $skills | jsonify -}}

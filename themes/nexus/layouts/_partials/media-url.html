@@ -1,0 +1,17 @@
+{{- $page := .page -}}
+{{- $src := string (.src | default "") -}}
+{{- $url := "" -}}
+{{- if $src -}}
+  {{- if or (hasPrefix $src "https://") (hasPrefix $src "http://") -}}
+    {{- $url = $src -}}
+  {{- else if hasPrefix $src "/" -}}
+    {{- $url = strings.TrimPrefix "/" $src | relURL -}}
+  {{- else -}}
+    {{- with $page.Resources.GetMatch $src -}}
+      {{- $url = .RelPermalink -}}
+    {{- else -}}
+      {{- warnf "媒体资源不存在：%s (%s)" $src $page.RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}

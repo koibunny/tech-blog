@@ -52,6 +52,18 @@ jobs:
           sudo install -m 0755 "${RUNNER_TEMP}/hugo/hugo" /usr/local/bin/hugo
           hugo version
 
+      - name: Setup Node for the cottage
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/koibunny-villa/package-lock.json
+
+      - name: Build the cottage
+        run: |
+          npm ci --prefix apps/koibunny-villa
+          npm run build:cottage
+
       - name: Build
         env:
           HUGO_ENVIRONMENT: production
@@ -60,6 +72,9 @@ jobs:
         # configure-pages 会给出 Pages 的 base_url（项目站点含子路径）。
         run: |
           hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      - name: Check site and cottage release
+        run: npm run check:release
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

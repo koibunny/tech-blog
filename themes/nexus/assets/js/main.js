@@ -37,6 +37,20 @@
     });
   }
 
+  // The exploration menu also works without JavaScript; these handlers add dismissal.
+  var explore = document.querySelector("[data-explore-menu]");
+  if (explore) {
+    document.addEventListener("click", function (event) {
+      if (explore.open && !explore.contains(event.target)) explore.open = false;
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && explore.open) {
+        explore.open = false;
+        explore.querySelector("summary").focus();
+      }
+    });
+  }
+
   /* ── 2. 文章 / 项目即时搜索 ─────────────────────────────────────────── */
   var search = document.querySelector("[data-site-search]");
   var searchStatus = document.querySelector("[data-search-status]");

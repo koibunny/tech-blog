@@ -1,0 +1,32 @@
+{{- $kind := . -}}
+<svg class="gateway-art" viewBox="0 0 200 165" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
+  <g fill="none" stroke="#f2a32c" stroke-width="3"><path d="m174 15 3 9 8 3-8 3-3 9-3-9-8-3 8-3Z"/><path d="m24 111 2 7 7 2-7 3-2 7-3-7-7-3 7-2Z"/></g>
+  {{ if eq $kind "tools" }}
+  <g stroke="#8b5635" stroke-width="4" stroke-linejoin="miter">
+    <path d="M66 52V32H73V25H125V32H132V52H118V39H80V52Z" fill="#efc28b"/>
+    <path d="M43 53H156V61H162V137H155V144H45V137H38V61H43Z" fill="#fff1d5"/>
+    <path d="M43 53H156V61H162V83H38V61H43Z" fill="#edbd7b"/>
+    <path d="M89 77H111V96H89Z" fill="#ffda91"/>
+    <path d="M49 92V130H61M151 95V130H141" fill="none" stroke="#e3b579"/>
+    <path d="m76 125 32-32c-4-9 1-15 7-18l-1 10 7 4 8-6c2 10-4 19-14 19l-31 32Z" fill="#f7edd6"/>
+    <path d="m78 95 7-7 32 32-7 8Z" fill="#d38b50"/>
+    <path d="m73 84 7-5 8 8-7 7Z" fill="#fff8e5"/>
+  </g>
+  {{ else if eq $kind "gallery" }}
+  <g stroke="#ad713d" stroke-width="4" stroke-linejoin="miter">
+    <path d="m89 42 78 22-24 83-78-22Z" fill="#efd1a0"/>
+    <path d="m45 40 79-17 23 109-80 17Z" fill="#fff2d6"/>
+    <path d="m57 50 57-12 14 68-56 12Z" fill="#eac58c" stroke="#d7aa70"/>
+    <g transform="translate(80 52) rotate(-12 19 29)"><path d="M6 26 3 8 7 4 13 7 17 23H24L29 6 35 4 39 8 34 29 38 36 37 47 30 54H9L2 47 1 36Z" fill="#fff9e9" stroke="#c48b54" stroke-width="3"/><path d="M12 36v4M27 36v4M17 42h5l-2 3Z" stroke="#b5783d" stroke-width="3"/><path d="M15 48h10" stroke="#b5783d" stroke-width="2"/></g>
+  </g>
+  {{ else }}
+  <g stroke="#a96d38" stroke-width="4" stroke-linejoin="miter">
+    <path d="m73 18 27 26 29-29" fill="none"/>
+    <path d="M42 48H155V55H162V127H155V135H42V127H35V55H42Z" fill="#f6d7a4"/>
+    <path d="M48 62H128V120H48Z" fill="#fff6df"/>
+    <path d="M51 135v9H65v-9M131 135v9H145v-9" fill="#e5b577"/>
+    <path d="M139 71h10v10h-10ZM139 93h10v6h-10ZM139 109h10v6h-10Z" fill="#c58d54" stroke-width="2"/>
+    <g transform="translate(68 66)"><path d="M5 22 3 5 8 2 13 4 17 20H24L29 4 34 2 39 5 35 25 39 32 37 44 31 50H9L2 44 1 32Z" fill="#fff9e9" stroke="#c48b54" stroke-width="3"/><path d="M12 32v4M28 32v4M17 38h6l-3 3ZM15 45h11" stroke="#b5783d" stroke-width="3"/></g>
+  </g>
+  {{ end }}
+</svg>
