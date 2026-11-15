@@ -64,6 +64,14 @@ jobs:
           npm ci --prefix apps/koibunny-villa
           npm run build:cottage
 
+      - name: Verify committed cottage runtime
+        run: |
+          if [ -n "$(git status --porcelain -- static/play/koibunny-villa)" ]; then
+            git status --short -- static/play/koibunny-villa
+            echo "Run npm run build:cottage and commit the updated runtime snapshot."
+            exit 1
+          fi
+
       - name: Build
         env:
           HUGO_ENVIRONMENT: production

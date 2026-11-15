@@ -15,5 +15,4 @@ desktop.ini
 # Villa build output and local tooling
 apps/koibunny-villa/node_modules/
 apps/koibunny-villa/dist/
-static/play/koibunny-villa/
 .hugo_cache/

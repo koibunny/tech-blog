@@ -11,3 +11,7 @@
 *.ico binary
 *.woff binary
 *.woff2 binary
+*.glb binary
+
+# Bundled shaders contain intentional whitespace; review the source instead.
+static/play/koibunny-villa/assets/* -whitespace linguist-generated=true

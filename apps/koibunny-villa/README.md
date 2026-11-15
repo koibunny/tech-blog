@@ -15,6 +15,8 @@ npm run check:release
 
 运行依赖仍为 Three.js，开发依赖由本目录 lockfile 固定。网站普通首页不加载这些依赖。GitHub Actions 已按此顺序接入，构建失败不发布。
 
+`static/play/koibunny-villa/` 同时作为发布快照随仓库提交，供当前 EdgeOne/Hugo 构建直接发布。修改小窝后，先在网站根目录运行 `npm run build:cottage`，再一起提交源码与更新后的快照。GitHub Pages 流水线仍会从源码重新构建并检查空内容清单。
+
 ## 内容与路径
 
 - 生产路径：`/play/koibunny-villa/`；支持配置的站点前缀。

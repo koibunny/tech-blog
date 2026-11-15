@@ -1,5 +1,7 @@
 # Koibunny
 
+> **发布方式**：GitHub Pages 从源码构建小窝；`koibunny.cn` 的 EdgeOne/Hugo 发布使用仓库内 `static/play/koibunny-villa/` 运行快照。修改小窝后先运行 `npm run build:cottage`，再提交源码与快照，保证两处发布一致。根目录 `public/` 仍是忽略的 Hugo 生成目录。
+
 > **2026-11-16 内容状态**：小窝的实质内容尚未由用户指定，文章、项目、SKILL、相册、视频均清空，使用独立的 `cottage-content.json` 空清单，不自动导入主站 `index.json`。主站原有内容独立保留。
 >
 > **2026-11-12 更新**：网站已接入锦鲤兔小窝的本地候选版、工具箱/图集/视频入口。普通网页仍使用 Hugo 和原生 JS；小窝依赖 Three.js，需要单独的 Node/Vite 构建。下面关于「无 npm、无位图」的段落属于早期站点说明，当前接入与构建以 [小窝接入说明](apps/koibunny-villa/README.md) 为准。GitHub Actions 已加入小窝构建与产物检查；本轮尚未发布。
