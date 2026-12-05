@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "building": {
+    "x": 32,
+    "z": 32,
+    "rotation": 45,
+    "width": 12,
+    "depth": 10,
+    "storeyHeight": 3.6
+  },
+  "floors": [
+    {
+      "id": "model",
+      "name": "大模型实验室",
+      "description": "记录大模型的实测过程、网页作品、测试视频与评价。",
+      "color": "#79995e",
+      "enabled": true,
+      "order": 10,
+      "exhibits": [
+        "网页作品",
+        "测试视频",
+        "评价文章"
+      ]
+    },
+    {
+      "id": "game",
+      "name": "游戏实验室",
+      "description": "体验AI制作的游戏，查看演示视频与GitHub源码。",
+      "color": "#608ca5",
+      "enabled": true,
+      "order": 20,
+      "exhibits": [
+        "网页游戏",
+        "演示视频",
+        "GitHub仓库"
+      ]
+    },
+    {
+      "id": "visual",
+      "name": "视觉实验室",
+      "description": "收藏AI生成的网页、图片、视频，以及对应的提示词。",
+      "color": "#bb795d",
+      "enabled": true,
+      "order": 30,
+      "exhibits": [
+        "AI网页",
+        "AI图片",
+        "AI视频"
+      ]
+    }
+  ],
+  "experiments": []
+}

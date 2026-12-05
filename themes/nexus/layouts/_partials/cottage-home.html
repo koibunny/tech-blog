@@ -9,9 +9,10 @@
     </a>
     <div class="cottage-copy">
       <h3>锦鲤兔的小窝</h3>
-      <p>沿着湖边走走，坐一会儿，和锦鲤兔打个招呼。书架、相册与放映室还在等第一批内容。</p>
+      <p>沿着湖边走走，坐一会儿，和锦鲤兔打个招呼。花园东南侧的AI实验楼，收藏模型、游戏与视觉实验。</p>
       <a class="btn btn-primary svg-button cottage-enter" href="{{ $villa }}">{{ partial "button-frame.html" (dict "id" "cottage-enter" "variant" "gold") }}<span class="button-content">进入小窝 <span aria-hidden="true">→</span></span></a>
       <nav class="cottage-content-links" aria-label="主站内容入口">
+        <a href="{{ partial "site-url.html" (dict "site" site "pageRef" "ai-lab") }}"><span>⚗ AI实验室</span></a>
         {{ range slice (dict "name" "主站 · SKILL" "ref" "skills" "icon" "book-open") (dict "name" "主站 · 笔记" "ref" "posts" "icon" "article") (dict "name" "主站 · 图集" "ref" "gallery" "icon" "image") (dict "name" "主站 · 视频" "ref" "videos" "icon" "video") }}
         <a href="{{ partial "site-url.html" (dict "site" site "pageRef" .ref) }}">{{ partial "icon.html" (dict "name" .icon) }}<span>{{ .name }}</span></a>
         {{ end }}

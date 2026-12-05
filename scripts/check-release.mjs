@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {readCatalog,publicCatalog,catalogDigest} from './lab-catalog.mjs';
 const output = path.resolve(process.argv[2] || 'public');
 const catalog = JSON.parse(fs.readFileSync(path.join(output, 'index.json'), 'utf8'));
 if (catalog.schemaVersion !== 1) throw Error('Shared catalog schema is missing');
@@ -15,6 +16,9 @@ for (const file of files) {
   if (file.includes(path.join('play', 'koibunny-villa')) && /[A-Z]:[\\/](?:Users|codex-project)/i.test(content)) failures.push('Machine path: ' + path.relative(output, file));
 }
 const game = path.join(output, 'play/koibunny-villa');
+const labManifest=path.join(game,'ai-lab-manifest.json');
+if(!fs.existsSync(path.join(game,'lab.html'))||!fs.existsSync(labManifest))failures.push('Missing AI lab standalone page or manifest');
+else{const m=JSON.parse(fs.readFileSync(labManifest,'utf8')),expected=publicCatalog(readCatalog());if(m.digest!==catalogDigest(expected)||JSON.stringify(m.floors)!==JSON.stringify(expected.floors.map(f=>f.id))||JSON.stringify(m.experiments)!==JSON.stringify(expected.experiments.map(e=>e.id)))failures.push('AI lab source and runtime snapshot differ');}
 for (const file of ['index.html', 'models/koibunny-33-game.glb', 'art/lakeside-panorama-v1.png', 'art/home-reference.webp', 'cottage-content.json']) if (!fs.existsSync(path.join(game, file))) failures.push('Missing villa runtime file: ' + file);
 const cottageContentPath = path.join(game, 'cottage-content.json');
 if (fs.existsSync(cottageContentPath)) {
@@ -22,7 +26,7 @@ if (fs.existsSync(cottageContentPath)) {
   if (cottageContent.schemaVersion !== 1 || cottageContent.contentStatus !== 'awaiting-selection') failures.push('Cottage content has not been explicitly selected');
   for (const kind of ['articles', 'projects', 'skills', 'albums', 'videos']) if (!Array.isArray(cottageContent[kind]) || cottageContent[kind].length !== 0) failures.push('Unselected cottage content: ' + kind);
 }
-for (const forbidden of ['character.html', 'review.html', 'library/catalog.json']) if (fs.existsSync(path.join(game, forbidden))) failures.push('Development or duplicate content shipped: ' + forbidden);
+for (const forbidden of ['character.html', 'review.html', 'library/catalog.json','qa-video.mp4']) if (fs.existsSync(path.join(game, forbidden))) failures.push('Development or duplicate content shipped: ' + forbidden);
 const home = fs.readFileSync(path.join(output, 'index.html'), 'utf8');
 const order = ['home', 'about-koibunny', 'koibunny-cottage', 'explore-content', 'latest-notes', 'category-strip', 'selected-work'];
 let previous = -1;

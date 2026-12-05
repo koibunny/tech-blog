@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "digest": "6caf6c38eef8ebfdd02660d2d83249b412ee45fc26b6a407e51091149943ddb2",
+  "floors": [
+    "model",
+    "game",
+    "visual"
+  ],
+  "experiments": []
+}

@@ -1,0 +1,14 @@
+{{ define "main" }}
+<div class="wrap page-pad">
+  <header class="page-head"><p class="eyebrow">KOIBUNNY AI LAB</p><h1 class="page-head-title">AI实验室</h1><p class="page-head-lead">真实作品、实测记录与提示词。在岛上的实验楼探索，也可以直接阅读实验资料。</p>
+  <p><a class="btn" href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/?labFloor=model") }}">进入岛上的实验楼 →</a> <a class="btn" href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/lab.html") }}">浏览全部实验 →</a></p></header>
+  {{ $catalog := index hugo.Data "ai-lab" }}
+  {{ range sort (where $catalog.floors "enabled" true) "order" }}
+  <section class="prose" style="padding:24px;margin:24px 0;border:2px solid #c1a077;background:#fff8e9">
+    <h2>{{ .name }}</h2><p>{{ .description }}</p>
+    {{ $items := where (where $catalog.experiments "status" "published") "floorId" .id }}
+    {{ if $items }}<ul>{{ range $items }}<li><a href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/lab.html") }}?experiment={{ .id | urlquery }}">{{ .title }}</a>{{ with .summary }} · {{ . }}{{ end }}</li>{{ end }}</ul>{{ else }}<p>实验记录待上架。</p>{{ end }}
+  </section>
+  {{ end }}
+</div>
+{{ end }}

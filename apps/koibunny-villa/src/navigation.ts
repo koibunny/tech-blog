@@ -1,17 +1,18 @@
 import {GARDEN_POND,GARDEN_BRIDGE,gardenWater,gardenBridgeHeight} from './garden-layout.ts';
 export type Point=[number,number];
-export interface Block {x:number;z:number;w:number;d:number;bottom?:number;top?:number}
+export interface Block {x:number;z:number;w:number;d:number;bottom?:number;top?:number;yaw?:number}
 export const RADIUS=.29,STEP=.35;
-const X0=-27.5,Z0=-17,NX=158,NZ=135;
 export function floorHeight(x:number,z:number):number{
  return gardenBridgeHeight(x,z);
 }
-export function createNavigation(blocks:Block[],options:{allowed?:(p:Point)=>boolean;water?:boolean}={}){
+export function createNavigation(blocks:Block[],options:{allowed?:(p:Point)=>boolean;water?:boolean;bounds?:{x0:number;x1:number;z0:number;z1:number}}={}){
+ const bounds=options.bounds??{x0:-27.1,x1:27,z0:-16.6,z1:29.4},X0=bounds.x0,Z0=bounds.z0,NX=Math.ceil((bounds.x1-X0)/STEP)+1,NZ=Math.ceil((bounds.z1-Z0)/STEP)+1;
+ const local=(p:Point,b:Block):Point=>{const x=p[0]-b.x,z=p[1]-b.z,c=Math.cos(b.yaw??0),s=Math.sin(b.yaw??0);return[c*x-s*z,s*x+c*z];};
  function free(p:Point):boolean{
-  const [x,z]=p;if(x<X0+.4||x>27||z<Z0+.4||z>29.4||options.allowed&&!options.allowed(p))return false;
+  const [x,z]=p;if(x<bounds.x0||x>bounds.x1||z<bounds.z0||z>bounds.z1||options.allowed&&!options.allowed(p))return false;
   const b=GARDEN_BRIDGE,bridge=x>=b.x0&&x<=b.x1&&Math.abs(z-b.z)<b.width/2-RADIUS;
   if(options.water!==false&&!bridge&&gardenWater(x,z,.18))return false;
-  for(const b of blocks)if(Math.abs(x-b.x)<b.w/2+RADIUS&&Math.abs(z-b.z)<b.d/2+RADIUS)return false;
+  for(const b of blocks){const[u,v]=local(p,b);if(Math.abs(u)<b.w/2+RADIUS&&Math.abs(v)<b.d/2+RADIUS)return false;}
   return true;
  }
  function interval(a:Point,b:Point,minX:number,maxX:number,minZ:number,maxZ:number):[number,number]|null{
@@ -20,7 +21,7 @@ export function createNavigation(blocks:Block[],options:{allowed?:(p:Point)=>boo
  function line(a:Point,b:Point):boolean{
   if(!free(a)||!free(b))return false;
   if(options.allowed){const count=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.08);for(let i=1;i<count;i++)if(!options.allowed([a[0]+(b[0]-a[0])*i/count,a[1]+(b[1]-a[1])*i/count]))return false;}
-  for(const c of blocks)if(interval(a,b,c.x-c.w/2-RADIUS,c.x+c.w/2+RADIUS,c.z-c.d/2-RADIUS,c.z+c.d/2+RADIUS))return false;
+  for(const c of blocks)if(interval(local(a,c),local(b,c),-c.w/2-RADIUS,c.w/2+RADIUS,-c.d/2-RADIUS,c.d/2+RADIUS))return false;
   if(options.water===false)return true;
   const g=GARDEN_BRIDGE,bridge=interval(a,b,g.x0,g.x1,g.z-g.width/2+RADIUS,g.z+g.width/2-RADIUS);
   for(const pond of GARDEN_POND){const rx=pond.rx+.18,rz=pond.rz+.18,x=(a[0]-pond.x)/rx,z=(a[1]-pond.z)/rz,dx=(b[0]-a[0])/rx,dz=(b[1]-a[1])/rz,A=dx*dx+dz*dz,B=2*(x*dx+z*dz),C=x*x+z*z-1;

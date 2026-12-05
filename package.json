@@ -2,6 +2,8 @@
   "name": "koibunny-website",
   "private": true,
   "scripts": {
+    "lab:admin": "node scripts/lab-admin.mjs",
+    "lab:prepare": "node scripts/lab-catalog.mjs",
     "build:cottage": "node scripts/package-cottage.mjs",
     "check:release": "node scripts/check-release.mjs"
   }

@@ -16,3 +16,12 @@ desktop.ini
 apps/koibunny-villa/node_modules/
 apps/koibunny-villa/dist/
 .hugo_cache/
+.local/
+apps/koibunny-villa/src/lab-catalog.generated.json
+apps/koibunny-villa/public/ai-lab-manifest.json
+
+# Local website construction notes and summary media
+网站建设笔记/
+网站建设总结视频/
+网站建设总结*.md
+网站建设总结*.html
