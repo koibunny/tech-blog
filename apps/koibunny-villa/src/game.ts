@@ -4,6 +4,7 @@ import './visit.css';
 import * as T from 'three';
 import { buildWorld,type Hotspot } from './world';
 import { createBunny } from './avatar';
+import type {Travel} from './avatar-glb33';
 import { createLibrary } from './library';
 import {type Point} from './navigation';
 import {createFloors,place,height,type Place,type Level} from './floors';
@@ -30,10 +31,19 @@ export function startGame(canvas:HTMLCanvasElement,onFailure:()=>void){
  const marker=new T.Mesh(new T.RingGeometry(.23,.32,12),new T.MeshBasicMaterial({color:'#ffe3a1',side:T.DoubleSide,transparent:true,opacity:.95,depthWrite:false}));marker.rotation.x=-Math.PI/2;marker.visible=false;scene.add(marker);let markerLife=0;
  const raycaster=new T.Raycaster(),cursor=new T.Vector2(),pointers=new Map<number,{x:number;y:number;px:number;py:number;max:number;type:string;button:number}>();let multi=false,pinchDistance=0;
  const note=(text:string)=>{ui.toast.textContent=text;ui.toast.hidden=false;clearTimeout(toastTimer);toastTimer=window.setTimeout(()=>ui.toast.hidden=true,3000);};
+ const travel:Travel={distance:0,trot:false};
+ let routeLeft=0,brisk=false;
  function go(goal:Place,hot:Hotspot|null=null){
   if(ui.panel.open)return false;
   if(activity.active){activity.stop();queuedGoal=goal;pending=hot;return true;}
-  const p=nav.path(current,goal);if(!p){note('这边暂时走不过去，点一下空地或楼梯试试');return false;}wide=false;path=p;segment=1;pending=hot;marker.position.set(goal.point[0],height(goal)+.035,goal.point[1]);marker.visible=true;markerLife=2;document.querySelector<HTMLElement>('#welcome')!.hidden=true;return true;
+  const p=nav.path(current,goal);if(!p){note('这边暂时走不过去，点一下空地或楼梯试试');return false;}wide=false;path=p;segment=1;pending=hot;
+  routeLeft=0;
+  for(let i=1;i<p.length;i++){
+   const a=p[i-1],b=p[i];
+   routeLeft+=Math.hypot(b.point[0]-a.point[0],b.point[1]-a.point[1],height(b)-height(a));
+  }
+  brisk=routeLeft>4.5;
+  marker.position.set(goal.point[0],height(goal)+.035,goal.point[1]);marker.visible=true;markerLife=2;document.querySelector<HTMLElement>('#welcome')!.hidden=true;return true;
  }
  function openPanel(title:string,html:string){cancelWalk();library.reset();labBrowser.reset();ui.panel.classList.remove('is-lab');path=null;pending=null;queuedGoal=null;marker.visible=false;actionStatus.hidden=true;clearPointers();ui.title.textContent=title;ui.body.innerHTML=html;ui.hint.hidden=true;if(!ui.panel.open)ui.panel.showModal();document.querySelector<HTMLButtonElement>('#close-panel')!.focus();}
  function showLab(floorId?:string){openPanel('AI实验室','');ui.panel.classList.add('is-lab');labBrowser.open(floorId);}
@@ -59,8 +69,13 @@ export function startGame(canvas:HTMLCanvasElement,onFailure:()=>void){
  const approach=(h:Hotspot)=>h.kind==='door'?world.doors.approach(h.id,pos):h.approach;
  function interact(h:Hotspot){const at=approach(h);if(activity.active){if(activity.snapshot().id===h.id){activity.stop();queuedGoal=null;pending=null;}else go(place(at,h.level),h);return;}const d=Math.hypot(pos[0]-at[0],pos[1]-at[1]);if(current.stair!==null||current.level!==h.level||d>.55){go(place(at,h.level),h);return;}activate(h);}
  function advance(dt:number){
-  if(!path)return;let rem=pendingVisit?6.25*Math.min(dt,.26):3.4*Math.min(dt,.12);
-  while(path&&segment<path.length&&rem>1e-6){const p=path[segment],dx=p.point[0]-pos[0],dz=p.point[1]-pos[1],dist=Math.hypot(dx,dz,height(p)-height(current)),step=Math.min(rem,dist),t=dist<1e-6?1:step/dist;const next:Point=[pos[0]+dx*t,pos[1]+dz*t];if(current.stair===null&&p.stair===null&&current.level===p.level&&!nav.layers[current.level].line(pos,next)){path=null;pending=null;marker.visible=false;note('门已关闭，请先开门再通过。');return;}current=dist<=step+.0001?place(p.point,p.level,p.stair):place(next,current.stair!==null?current.level:p.level,current.stair??p.stair);pos=current.point;if(dist>.0001)facing=Math.atan2(dx,dz);rem-=step;if(dist<=step+.0001)segment++;if(segment>=path.length){path=null;markerLife=.5;const nextHot=pending;pending=null;if(nextHot)activate(nextHot);}}
+  travel.distance=0;
+  if(!path)return;
+  // Short trips and the approach to furniture use Walk. Cross large rooms at a quicker cadence.
+  travel.trot=mode==='first'||(brisk&&routeLeft>.85);
+  const speed=mode==='first'?3.4:travel.trot?(pendingVisit?3.35:2.7):.72;
+  let rem=speed*Math.min(dt,.12);
+  while(path&&segment<path.length&&rem>1e-6){const p=path[segment],dx=p.point[0]-pos[0],dz=p.point[1]-pos[1],dist=Math.hypot(dx,dz,height(p)-height(current)),step=Math.min(rem,dist),t=dist<1e-6?1:step/dist;const next:Point=[pos[0]+dx*t,pos[1]+dz*t];if(current.stair===null&&p.stair===null&&current.level===p.level&&!nav.layers[current.level].line(pos,next)){path=null;pending=null;marker.visible=false;note('门已关闭，请先开门再通过。');return;}current=dist<=step+.0001?place(p.point,p.level,p.stair):place(next,current.stair!==null?current.level:p.level,current.stair??p.stair);pos=current.point;if(dist>.0001)facing=Math.atan2(dx,dz);rem-=step;travel.distance+=step;routeLeft-=step;if(dist<=step+.0001)segment++;if(segment>=path.length){path=null;markerLife=.5;const nextHot=pending;pending=null;if(nextHot)activate(nextHot);}}
  }
  function visibleHint(h:Hotspot){const at=approach(h);if(current.stair!==null||current.level!==h.level||Math.hypot(pos[0]-at[0],pos[1]-at[1])>2.5)return false;if(!nav.layers[h.level].line(pos,at)||blocked(camera.position,h.at,.12))return false;const p=h.at.clone().project(camera);return p.z>-1&&p.z<1&&Math.abs(p.x)<.85&&Math.abs(p.y)<.75;}
  function blocked(a:T.Vector3,b:T.Vector3,endMargin=.08){const direction=b.clone().sub(a),length=direction.length();const testRay=new T.Ray(a,direction.normalize());return world.occluders.some(box=>{if(box.containsPoint(a))return false;const hit=testRay.intersectBox(box,new T.Vector3());return !!hit&&hit.distanceTo(a)<length-endMargin;});}
@@ -103,7 +118,7 @@ export function startGame(canvas:HTMLCanvasElement,onFailure:()=>void){
  function updateLocation(){if(wide&&!path){room=stopAt.name;ui.location.textContent=room;return;}if(isInLab(pos,current.level)){const i=labIndex(current.level),f=labFloors[i];const label=f?`AI实验室 · ${i+1}F ${f.name}`:'AI实验室';if(room!==label){room=label;ui.location.textContent=label;}return;}const text=current.stair!==null?'楼梯 · 顺着木阶慢慢走':current.level===2?'屋顶花架 · 吹一阵湖风':current.level===1?(pos[0]<0&&pos[1]>4?'景观阳台 · 沿客厅前侧看花园':pos[0]<.45?'挑空栏廊 · 客厅的光透上来':pos[1]<-6?'开放书房 · 读一点喜欢的文字':pos[1]>6&&pos[0]<6?'休息区 · 与活动区并排相连':pos[1]>4.3&&pos[0]>=6&&pos[0]<10?'活动区 · 留一块自由玩耍的地方':'共享平台 · 书房、休息区与阳台彼此敞开'):pos[0]<-14?(pos[1]>10?'花园 · 小桥边有锦鲤在游':'临湖廊台 · 慢一点，也很好'):pos[0]<0?(pos[1]>4?'庭院 · 客厅窗外的花园':'客厅 · 与玄关和餐厨连通'):pos[0]>14&&pos[1]<-8?'餐饮露台 · 从厨房走到花园':pos[1]<-7?'开放餐厨 · 阳光落在餐桌上':(pos[1]>12||pos[0]>14)?'庭院 · 顺着花径走走':pos[0]>5.8&&pos[1]>8.6?'窗边长桌 · 坐下来看看花园':'玄关 · 直接走向客厅、餐厨和楼梯';if(text!==room){room=text;ui.location.textContent=text;}}
  function frame(time:number){if(disposed||document.hidden)return;raf=requestAnimationFrame(frame);if(ui.panel.open){lastTime=0;lastRender=0;return;}const profile=preferences.profile,busy=!!path||activity.active||pointers.size>0||time-lastInput<250,gap=1000/(busy?profile.fps:profile.idle);targetFps=busy?profile.fps:profile.idle;if(time-lastRender<gap-.25)return;lastFrameMs=lastTime?time-lastTime:0;lastRender=time-((time-lastRender)%gap);const dt=lastTime?Math.min((time-lastTime)/1000,.12):0;lastTime=time;elapsed+=dt;
   world.lighting.update([pos[0],height(current),pos[1]],current.level,preferences.value.quality,dt);world.doors.animate(dt,preferences.value.reducedMotion);if(world.doors.revision!==navRevision){nav=createFloors(world.blocks);navRevision=world.doors.revision;}const wasActive=activity.active;activity.update(dt);if(wasActive&&!activity.active)renderer.shadowMap.needsUpdate=true;
-  if(!activity.active&&queuedGoal){const p=queuedGoal,h=pending;queuedGoal=null;go(p,h);}advance(pendingVisit?Math.max(dt,lastFrameMs/1000):dt);updateTour(dt,time);if(!activity.active){const delta=Math.atan2(Math.sin(facing-bunny.root.rotation.y),Math.cos(facing-bunny.root.rotation.y));bunny.root.rotation.y+=delta*(1-Math.exp(-dt*14));}const pose=activity.snapshot(),soft=preferences.value.reducedMotion;bunny.animate(dt,!!path,pose,soft);world.animate(dt*(soft?.25:1));world.activityEffect(pose.kind,pose.time,soft,pose.blend);
+  if(!activity.active&&queuedGoal){const p=queuedGoal,h=pending;queuedGoal=null;go(p,h);}advance(dt);updateTour(dt,time);if(!activity.active){const delta=Math.atan2(Math.sin(facing-bunny.root.rotation.y),Math.cos(facing-bunny.root.rotation.y));bunny.root.rotation.y+=delta*(1-Math.exp(-dt*14));}const pose=activity.snapshot(),soft=preferences.value.reducedMotion;bunny.animate(dt,!!path,pose,soft,travel);world.animate(dt*(soft?.25:1));world.activityEffect(pose.kind,pose.time,soft,pose.blend);
   if(markerLife>0){markerLife-=dt;if(markerLife<=0)marker.visible=false;}
   const actionText=pose.kind?({sit:'坐着歇一会儿',eat:'慢慢吃一顿饭',wash:'洗洗手',sleep:'躺下来休息',stretch:'伸个懒腰',fold:'把衣服叠好',swing:'坐在秋千上轻轻荡'}[pose.kind]+' · 点击地面或按 Esc 结束'):'';actionStatus.hidden=!activity.active;if(actionStatus.textContent!==actionText)actionStatus.textContent=actionText;
   world.lab.update(current.level,pos);updateCamera(dt);updateHint(dt);updateLocation();syncButtons();shadowClock+=dt;if(profile.shadows&&(path||activity.active)&&shadowClock>=(preferences.value.quality==='clear'?.15:.3)){shadowClock=0;renderer.shadowMap.needsUpdate=true;}if(renderer.shadowMap.needsUpdate&&profile.shadows)shadowUpdates++;renderer.render(scene,camera);frames++;
