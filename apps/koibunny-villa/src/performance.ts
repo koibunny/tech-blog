@@ -28,7 +28,7 @@ export function createMeter(canvas:HTMLCanvasElement,quality:string,walk:(id:str
   const summary=stats(all),nav=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
   const results={viewport:[innerWidth,innerHeight],buffer:[canvas.width,canvas.height],quality,first,ready,ttfb:ms(nav.responseStart),steps,summary,error,missing:document.body.dataset.failed||'',loaded:Number(document.body.dataset.furnished)};
   text.style.whiteSpace='pre-line';
-  text.textContent=(error||'全屋测速完成')+' · '+innerWidth+' × '+innerHeight+'\n角色首帧 '+(first/1000).toFixed(2)+' 秒 · 新客厅 '+(ready/1000).toFixed(2)+' 秒\n行走平均 '+summary.fps+' FPS · 帧间隔 P95 '+summary.p95+' ms\n超过 100 ms 的帧间隔 '+summary.over100+' 次 / '+summary.frames+' 帧'+(results.missing?'\n加载异常 '+results.missing:'');
+  text.textContent=(error||'全屋测速完成')+' · '+innerWidth+' × '+innerHeight+'\n角色首帧 '+(first/1000).toFixed(2)+' 秒 · 新客厅 '+(ready/1000).toFixed(2)+' 秒\n行走平均 '+summary.fps+' FPS · 帧间隔 P95 '+summary.p95+' ms\n超过 100 ms 的帧间隔 '+summary.over100+' 次 / '+summary.frames+' 帧\n家具加载 '+results.loaded+' / 12'+(results.missing?'\n加载异常 '+results.missing:'');
   for(const s of steps)text.textContent+='\n'+({kitchen:'餐厨',study:'书房',swing:'屋顶',veranda:'廊台',bridge:'小桥',garden:'花园'} as Record<string,string>)[s.id]+'   '+s.fps+' FPS';
   close.textContent='结束并自由漫游';
   box.dataset.result=JSON.stringify(results);

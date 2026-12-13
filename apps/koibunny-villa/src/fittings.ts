@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {loadFurniture} from './load-furniture';
 import {HEIGHTS} from './storeys';
 import {createDetails} from './details';
 import type {Point} from './navigation';
@@ -27,7 +27,7 @@ export function makeFittings(root:T.Group,transform:(m:T.Matrix4)=>T.Matrix4){
  }
  let current='',modern=true,disposed=false;
  const loaded=new Set<string>(),waiting=new Set<string>(),failed=new Set<string>();
- const loader=new GLTFLoader();let refresh=()=>{};
+ let refresh=()=>{};
  function finalize(unit:T.BoxGeometry){
   for(const {detail,batch,before} of store.values()){
    detail.finish();
@@ -44,7 +44,7 @@ export function makeFittings(root:T.Group,transform:(m:T.Matrix4)=>T.Matrix4){
  async function fetchAsset(id:string){
   waiting.add(id);
   try{
-   const model=(await loader.loadAsync('./models/'+id+'.glb')).scene;
+   const model=(await loadFurniture(id,()=>disposed)).scene;
    if(disposed){release(model);return;}
    const slot=store.get(id)!;
    model.traverse(m=>{if(m instanceof T.Mesh){m.castShadow=m.receiveShadow=true;if(m.material.map){m.material.map.anisotropy=4;m.material.emissiveMap=m.material.map;m.material.emissive.setScalar(.21);m.material.roughness=.84;m.material.metalness=0}}});
@@ -57,7 +57,7 @@ export function makeFittings(root:T.Group,transform:(m:T.Matrix4)=>T.Matrix4){
     stand.name=id+'_'+l;slot.after.add(stand);
    }
    loaded.add(id);choose(modern);refresh();
-  }catch(err){failed.add(id);console.warn('保留当前家具',id,err)}
+  }catch(err){if(disposed)return;failed.add(id);console.warn('保留当前家具',id,err)}
   finally{waiting.delete(id)}
  }
  let priority='',origin:Point=[-4,-5],level=0;

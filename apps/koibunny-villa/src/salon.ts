@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {loadFurniture} from './load-furniture';
 import type {Hotspot} from './world';
 import './salon.css';
 export function installSalon(root:T.Group,legacy:T.Group,spots:Hotspot[],lamp:T.PointLight){
@@ -44,7 +44,7 @@ export function installSalon(root:T.Group,legacy:T.Group,spots:Hotspot[],lamp:T.
  }
  async function load(refresh:()=>void){
   try{
-   const model=await new GLTFLoader().loadAsync('./models/salon.glb');
+   const model=await loadFurniture('salon',()=>disposed);
    if(disposed){free(model.scene);return}
    kit=model.scene;kit.name='Lakeside salon';kit.updateMatrixWorld(true);
    let found=false;
