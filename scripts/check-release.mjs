@@ -19,7 +19,7 @@ const game = path.join(output, 'play/koibunny-villa');
 const labManifest=path.join(game,'ai-lab-manifest.json');
 if(!fs.existsSync(path.join(game,'lab.html'))||!fs.existsSync(labManifest))failures.push('Missing AI lab standalone page or manifest');
 else{const m=JSON.parse(fs.readFileSync(labManifest,'utf8')),expected=publicCatalog(readCatalog());if(m.digest!==catalogDigest(expected)||JSON.stringify(m.floors)!==JSON.stringify(expected.floors.map(f=>f.id))||JSON.stringify(m.experiments)!==JSON.stringify(expected.experiments.map(e=>e.id)))failures.push('AI lab source and runtime snapshot differ');}
-for (const file of ['index.html', 'models/koibunny-33-game.glb', 'art/lakeside-panorama-v1.png', 'art/home-reference.webp', 'cottage-content.json']) if (!fs.existsSync(path.join(game, file))) failures.push('Missing villa runtime file: ' + file);
+for (const file of ['index.html', 'models/koibunny-33-game.glb','models/bunny-33-v1.bin', 'art/lakeside-panorama-v1.webp','models/salon.glb',...['bed','bedside','bench','books','desk','easel','flowers','foyer','island','kitchen','table','tea'].map(name=>'models/'+name+'.glb'),...['salon','dining','kitchen','patio','counter','foyer','study','balcony','bedroom','atelier','arbor','swing','veranda','bridge','garden'].map(name=>'library/stop-'+name+'.webp'), 'art/home-reference.webp', 'cottage-content.json']) if (!fs.existsSync(path.join(game, file))) failures.push('Missing villa runtime file: ' + file);
 const cottageContentPath = path.join(game, 'cottage-content.json');
 if (fs.existsSync(cottageContentPath)) {
   const cottageContent = JSON.parse(fs.readFileSync(cottageContentPath, 'utf8'));

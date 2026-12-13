@@ -5,8 +5,21 @@ import type {ActivityPose} from './activity';
 
 const MODEL_URL='./models/koibunny-33-game.glb';
 let template:GLTF|null=null,pending:Promise<void>|null=null;
+async function loadAvatar(){
+ const loader=new GLTFLoader();
+ // Use the smaller transport asset first. Keep the original GLB for older browsers and failed edge caches.
+ if(typeof DecompressionStream==='function'){
+  try{
+   const response=await fetch('./models/bunny-33-v1.bin');
+   if(!response.ok||!response.body)throw Error('HTTP '+response.status);
+   const bytes=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+   return await loader.parseAsync(bytes,'./models/');
+  }catch(error){console.warn('使用原始角色资源',error)}
+ }
+ return loader.loadAsync(MODEL_URL);
+}
 export function preloadBunnyAssets(){
- return pending??=new GLTFLoader().loadAsync(MODEL_URL).then(gltf=>{
+ return pending??=loadAvatar().then(gltf=>{
   for(const name of ['Idle','Walk','Wave','Sit','Eat','Sleep'])if(!gltf.animations.some(c=>c.name===name))throw Error('角色模型缺少动作：'+name);
   template=gltf;
  }).catch(error=>{pending=null;throw error;});
