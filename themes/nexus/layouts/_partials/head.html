@@ -26,6 +26,12 @@
 {{- if .IsPage }}{{ $ogType = "article" }}{{ end -}}
 
 <meta charset="utf-8">
+{{ if $isProd -}}
+{{- $edge := readFile "edgeone.json" | transform.Unmarshal -}}
+{{- $csp := index (where (index $edge.headers 0).headers "key" "Content-Security-Policy") 0 -}}
+<meta http-equiv="Content-Security-Policy" content="{{ index (split $csp.value "; frame-ancestors") 0 }}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+{{ end -}}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">

@@ -101,8 +101,8 @@ enableGitInfo = true
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
-      # 允许正文里写原生 HTML（本站内容全部由站点作者维护）
-      unsafe = true
+      # 正文使用 Markdown 和受控短代码
+      unsafe = false
   [markup.highlight]
     # 类名模式：配合 gen chromastyles 生成的 assets/css/syntax.css
     # 风格必须是浅色系——全站底色是奶油纸，深色主题的代码块会像补丁

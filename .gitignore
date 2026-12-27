@@ -25,3 +25,22 @@ apps/koibunny-villa/public/ai-lab-manifest.json
 网站建设总结视频/
 网站建设总结*.md
 网站建设总结*.html
+
+# Keep local credentials, private drafts and hosting state out of this public repository.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.jks
+*.kdbx
+*.sqlite*
+*.sql
+*.bak
+*.bundle
+*.tmp
+.edgeone/
+.tccli/
+.npmrc

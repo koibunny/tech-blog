@@ -298,3 +298,6 @@
   font-weight: 700;
   color: var(--brown-700);
 }
+
+/* Card layout rules must respect the search filter. */
+[data-search-card][hidden] { display: none !important; }

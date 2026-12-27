@@ -1,0 +1,31 @@
+name: Verify source backup
+on:
+  schedule:
+    - cron: '14 3 1,15 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Backup main and restore to a fresh directory
+        run: |
+          set -euo pipefail
+          git bundle create "$RUNNER_TEMP/site.bundle" refs/heads/main
+          git bundle verify "$RUNNER_TEMP/site.bundle"
+          git clone --branch main "$RUNNER_TEMP/site.bundle" "$RUNNER_TEMP/restored"
+          test "$(git -C "$RUNNER_TEMP/restored" rev-parse HEAD)" = "$GITHUB_SHA"
+          git -C "$RUNNER_TEMP/restored" fsck --full
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: site-main-${{ github.sha }}
+          path: ${{ runner.temp }}/site.bundle
+          if-no-files-found: error
+          retention-days: 31

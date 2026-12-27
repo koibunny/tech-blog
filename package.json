@@ -5,6 +5,8 @@
     "lab:admin": "node scripts/lab-admin.mjs",
     "lab:prepare": "node scripts/lab-catalog.mjs",
     "build:cottage": "node scripts/package-cottage.mjs",
-    "check:release": "node scripts/check-release.mjs"
+    "check:release": "node scripts/check-release.mjs",
+    "check:security": "node scripts/check-security.mjs",
+    "check:live": "node scripts/check-live.mjs"
   }
 }
