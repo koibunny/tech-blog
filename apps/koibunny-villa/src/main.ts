@@ -1,4 +1,6 @@
+import {initLanguage} from './i18n';
 import './style.css';
+initLanguage();
 let game:ReturnType<typeof import('./game')['startGame']>|null=null;
 let revision=0;
 const loading=document.querySelector<HTMLElement>('#loading')!,fallback=document.querySelector<HTMLElement>('#fallback')!;let canvas=document.querySelector<HTMLCanvasElement>('#canvas')!;

@@ -1,0 +1,38 @@
+{{- $kind := . -}}
+<svg class="desk-art" viewBox="0 0 160 92" aria-hidden="true" shape-rendering="crispEdges">
+  <g fill="#fff9df" opacity=".98">
+    <path d="M4 33h7v-4h7v-5h13v5h8v5h5v5H4zM113 19h7v-5h8V9h13v6h7v5h7v4h-42z"/>
+    <path d="M20 54h3v-4h3v4h4v3h-4v4h-3v-4h-3zm113-12h3v-4h3v4h4v3h-4v4h-3v-4h-3zM44 12h3v3h-3zM125 57h3v3h-3z"/>
+  </g>
+  <path d="M0 80h12v-6h9v-6h12v4h10v4h15v-3h39v4h15v-4h10v-6h12v6h13v4h13v15H0z" fill="#41816c"/>
+  <path d="M0 84h17v-5h16v4h18v-5h39v5h34v-4h19v4h17v9H0z" fill="#79b265"/>
+  <path d="M14 82h4v3h-4zm16 4h3v-4h-3zm103-2h4v3h-4zm10-6h3v3h-3z" fill="#ffdb5e"/>
+  <path d="M47 78h66v5H47z" fill="#28584f" opacity=".5"/>
+  <g stroke="#48352f" stroke-width="3" stroke-linejoin="round">
+  {{ if eq $kind "ai-games" }}
+    <path d="M71 39V28h7v-7h10v-8h8" fill="none"/>
+    <path d="M44 39h6v-7h20v4h20v-4h20v7h6v10h4v22h-5v6h-12l-12-12H69L57 77H45v-6h-5V49h4z" fill="#ffdf94"/>
+    <path d="M55 42h8v7h7v8h-7v7h-8v-7h-7v-8h7z" fill="#316c72"/>
+    <circle cx="95" cy="55" r="5" fill="#ff694b"/><circle cx="106" cy="46" r="5" fill="#f79b25"/>
+    <path d="M74 60h12" fill="none"/>
+  {{ else if eq $kind "ai-video-studio" }}
+    <path d="M48 36h64v40H48z" fill="#34495b"/>
+    <path d="M48 24l60-12 2 11-60 12zM48 36h64v10H48z" fill="#fff4d5"/>
+    <path d="M57 30l6-9m10 6 6-9m10 6 6-9M56 37l7 8m9-8 7 8m9-8 7 8m8-8 7 8" fill="none" stroke-width="6"/>
+    <path d="M75 51l16 10-16 9z" fill="#ffca4e" stroke="#ffca4e"/>
+  {{ else if in (slice "agent-toolkit" "erp-demo") $kind }}
+    <path d="M46 18h66v48H46z" fill="#ffd698"/><path d="M52 24h54v32H52z" fill="#264b54"/>
+    <path d="M68 66h22v5h9v5H59v-5h9z" fill="#fff0c2"/>
+    {{ if eq $kind "agent-toolkit" }}
+    <path d="M60 32l9 8-9 8m14-1h12" fill="none" stroke="#9df1ba" stroke-width="4"/>
+    <path d="M94 54h25v20H94z" fill="#f1944e"/><path d="M101 54v-6h11v6m-18 9h25" fill="none"/>
+    {{ else }}
+    <path d="M61 50V38h6v12zm14 0V31h6v19zm14 0V27h6v23z" stroke="none" fill="#ffc150"/>
+    {{ end }}
+  {{ else }}
+    <path d="M55 18h50v60H55z" fill="#eda556"/><path d="M61 18h44v54H61z" fill="#fffbe5"/>
+    <path d="M69 30h22M69 40h27M69 50h21M69 60h14" fill="none" stroke="#377974"/>
+    <path d="M98 63l-9 5v-9l21-32 9 5z" fill="#ffbc45"/><path d="M106 33l9 6" fill="none"/>
+  {{ end }}
+  </g>
+</svg>

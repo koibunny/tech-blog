@@ -7,9 +7,7 @@
 
   @example {{ partial "menu.html" (dict "menuID" "main" "page" .) }}
 
-  菜单名到图标的映射写在这里而不是 hugo.toml：像素风顶栏需要每个入口前面有个方块图标，
-  但配置里的 [[menus.main]] 保持原样（README 里那张配置表不用改）。
-  没在映射表里的菜单名回退到 ▤，所以新增菜单入口不会渲染成空白。
+  Use the page reference as a stable key across languages.
 
   注意 IsMenuCurrent 的签名：PAGE.IsMenuCurrent MENU MENUENTRY，
   第一个参数是菜单项自己的 .Menu 对象，不是菜单名字符串。
@@ -17,30 +15,22 @@
 */ -}}
 {{- $page := .page -}}
 {{- $class := .class | default "menu" -}}
-{{- $icons := dict
-  "首页" "home"
-  "笔记文章" "article"
-  "项目实践" "briefcase"
-  "SKILL" "article"
-  "图集" "image"
-  "视频" "video"
-  "标签" "tag"
-  "关于我" "rabbit"
--}}
+{{- $icons := dict "/" "home" "/posts" "article" "/projects" "briefcase" "/skills" "article" "/gallery" "image" "/videos" "video" "/tags" "tag" "/about" "rabbit" -}}
+{{- $labels := dict "/" "navHome" "/posts" "navPosts" "/projects" "navProjects" "/skills" "navSkills" "/gallery" "gallery" "/videos" "videos" "/tags" "navTags" "/about" "navAbout" -}}
 {{- with index site.Menus .menuID -}}
 <ul class="{{ $class }}">
   {{- range $index, $entry := . -}}
-    {{- if or (ne $class "menu") (not (in (slice "SKILL" "图集" "视频") .Name)) -}}
+    {{- if or (ne $class "menu") (not (in (slice "/skills" "/gallery" "/videos") .PageRef)) -}}
     {{- $active := or ($page.IsMenuCurrent .Menu .) ($page.HasMenuCurrent .Menu .) -}}
     {{- $url := .URL -}}
     {{- with .Page }}{{ $url = .RelPermalink }}{{ end -}}
-    {{- $icon := index $icons .Name | default "article" -}}
+    {{- $icon := index $icons .PageRef | default "article" -}}
     {{- $variant := "wood" -}}
     {{- if $active }}{{ $variant = "gold" }}{{ end -}}
     <li class="menu-item{{ if $active }} is-active{{ end }}">
       <a class="svg-button" href="{{ $url }}"{{ if $active }} aria-current="page"{{ end }}>
         {{ partial "button-frame.html" (dict "id" (printf "%s-%d" $class $index) "variant" $variant) }}
-        <span class="button-content">{{ partial "icon.html" (dict "name" $icon "class" "menu-icon") }}{{ .Name }}</span>
+        <span class="button-content">{{ partial "icon.html" (dict "name" $icon "class" "menu-icon") }}{{ with index $labels .PageRef }}{{ T . }}{{ else }}{{ .Name }}{{ end }}</span>
       </a>
     </li>
     {{- end -}}

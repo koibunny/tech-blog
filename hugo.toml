@@ -16,6 +16,7 @@ theme = 'nexus'
 locale = 'zh-CN'
 defaultContentLanguage = 'zh-cn'
 timeZone = 'Asia/Shanghai'
+defaultContentLanguageInSubdir = false
 
 # 中文按字计数，摘要与字数统计才有意义
 hasCJKLanguage = true
@@ -52,8 +53,8 @@ enableGitInfo = true
   dateFormat = '2006年1月2日'
   listDateFormat = '2006-01-02'
 
-  # 社交分享图，相对 static/，模板会用 absURL 转成绝对地址
-  ogImage = 'images/og-default.png'
+  # 与小窝预览共用 assets/ 中的实景图，按文件内容生成分享地址。
+  ogImage = 'images/cottage/view-pier.jpg'
 
   # 社交链接（有序列表，顺序即显示顺序）
   # 站内地址（以 / 开头）在模板里会走 site-url.html 换成带 baseURL 前缀的绝对地址；
@@ -133,3 +134,42 @@ enableGitInfo = true
   name = 'SKILL'
   pageRef = '/skills'
   weight = 31
+
+[languages.zh-cn]
+  label = '简体中文'
+  locale = 'zh-CN'
+  weight = 1
+
+[languages.en]
+  label = 'English'
+  locale = 'en-US'
+  weight = 2
+  title = "KoiBunny’s AI Blog"
+  hasCJKLanguage = false
+  [languages.en.params]
+    siteName = 'KoiBunny'
+    alternateSiteName = "KoiBunny’s AI Lab"
+    description = 'Hands-on AI experiments, source code walkthroughs and game development notes by KoiBunny.'
+    heroTitle = 'AI explained through hands-on experiments'
+    authorRole = 'AI agent workflows / Independent developer'
+    dateFormat = 'January 2, 2006'
+
+[languages.ja]
+  label = '日本語'
+  locale = 'ja-JP'
+  weight = 3
+  title = 'KoiBunnyのAIブログ'
+  [languages.ja.params]
+    siteName = 'KoiBunny'
+    alternateSiteName = 'KoiBunnyのAIラボ'
+    description = 'KoiBunnyがAIの実験、ソースコードの読み解き方、ゲーム開発での試行錯誤を紹介します。'
+    heroTitle = '実験しながら、AIをわかりやすく'
+    authorRole = 'AIエージェント活用・個人開発者'
+    location = '中国'
+    dateFormat = '2006年1月2日'
+
+# 保留早期设计稿和已停用截图的源文件，不随网站分发。
+[[module.mounts]]
+  source = 'static'
+  target = 'static'
+  files = ['! images/og-default.png', '! images/cottage/rabbit-door.png', '! images/cottage/villa-garden.png']

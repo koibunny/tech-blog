@@ -2,7 +2,7 @@
   {{- $terms := .Pages.ByTitle -}}
   <div class="wrap page-pad">
     <header class="page-head">
-      <p class="eyebrow">分类法</p>
+      <p class="eyebrow">{{ T "taxonomy" }}</p>
       <h1 class="page-head-title">{{ .Title }}</h1>
       {{- with .Description }}
       <p class="page-head-lead">{{ . }}</p>
@@ -10,7 +10,7 @@
       {{- with .Content }}
       <div class="prose page-head-intro">{{ . }}</div>
       {{- end }}
-      <p class="page-head-meta">{{ len $terms }} 个标签</p>
+      <p class="page-head-meta">{{ printf (T "tagCount") (len $terms) }}</p>
     </header>
 
     {{- with $terms }}

@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 import * as T from 'three';
 import {createDetails} from './details';
 import type {Block} from './navigation';
@@ -49,7 +50,7 @@ export function addEntryPavilion(root:T.Group,blocks:Block[],textures:Record<Sur
   for(const yy of [.52,2.35,4.18])beam([x,yy-.085,12.04],[x,yy+.085,12.04],.075,brass);
  }
  // Pixel-edged welcome plaque, drawn locally with the site's cream / timber palette.
- const canvas=document.createElement('canvas');canvas.width=640;canvas.height=120;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#754e2e';ctx.fillRect(0,0,640,120);ctx.fillStyle='#e1b777';ctx.fillRect(6,6,628,108);ctx.fillStyle='#fff1d1';ctx.fillRect(12,12,616,96);ctx.fillStyle='#67452b';ctx.font='bold 55px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('锦鲤兔的小窝',320,61);const signTex=new T.CanvasTexture(canvas);signTex.colorSpace=T.SRGBColorSpace;signTex.magFilter=T.NearestFilter;const sign=new T.Mesh(new T.PlaneGeometry(1.74,.327),new T.MeshLambertMaterial({map:signTex}));sign.position.set(3.7,5.04,12.205);group.add(sign);
+ const canvas=document.createElement('canvas');canvas.width=640;canvas.height=120;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#754e2e';ctx.fillRect(0,0,640,120);ctx.fillStyle='#e1b777';ctx.fillRect(6,6,628,108);ctx.fillStyle='#fff1d1';ctx.fillRect(12,12,616,96);ctx.fillStyle='#67452b';ctx.font='bold 55px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tr('锦鲤兔的小窝'),320,61,590);const signTex=new T.CanvasTexture(canvas);signTex.colorSpace=T.SRGBColorSpace;signTex.magFilter=T.NearestFilter;const sign=new T.Mesh(new T.PlaneGeometry(2.48,.465),new T.MeshLambertMaterial({map:signTex}));sign.name='welcome-sign';sign.position.set(3.7,5.04,12.205);group.add(sign);
  // Planters sit around the perimeter, leaving the two entrances and furniture approaches clear.
  plant(-20.65,-9.2,.78,'#e7c59b');plant(-15.2,-9.7,.64,'#88b9ad');plant(-20.65,-1.1,.67,'#cfaa80');plant(-15.15,-3.9,.57,'#e3ce9f');plant(-15.3,5.6,.62,'#8ab7b0');
  // A small display console, books and pottery in the sheltered north corner.

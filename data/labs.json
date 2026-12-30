@@ -1,0 +1,60 @@
+{
+  "en": {
+    "model": {
+      "name": "Model Lab",
+      "description": "Hands-on model tests, web projects, test videos and reviews.",
+      "exhibits": [
+        "Web projects",
+        "Test videos",
+        "Reviews"
+      ]
+    },
+    "game": {
+      "name": "Game Lab",
+      "description": "Play games made with AI, watch demos and explore the code on GitHub.",
+      "exhibits": [
+        "Web games",
+        "Demos",
+        "GitHub repos"
+      ]
+    },
+    "visual": {
+      "name": "Visual Lab",
+      "description": "Explore AI-generated websites, images and videos alongside the prompts behind them.",
+      "exhibits": [
+        "AI websites",
+        "AI images",
+        "AI videos"
+      ]
+    }
+  },
+  "ja": {
+    "model": {
+      "name": "大規模モデル研究室",
+      "description": "大規模モデルの検証過程、Web作品、テスト動画、レビューを記録します。",
+      "exhibits": [
+        "Web作品",
+        "テスト動画",
+        "レビュー"
+      ]
+    },
+    "game": {
+      "name": "ゲーム研究室",
+      "description": "AIで作ったゲームを遊び、デモ動画やGitHubのソースコードを確認できます。",
+      "exhibits": [
+        "ブラウザゲーム",
+        "デモ動画",
+        "GitHubリポジトリ"
+      ]
+    },
+    "visual": {
+      "name": "ビジュアル研究室",
+      "description": "AIで生成したWebサイト、画像、動画を、使用したプロンプトと一緒に紹介します。",
+      "exhibits": [
+        "AIサイト",
+        "AI画像",
+        "AI動画"
+      ]
+    }
+  }
+}

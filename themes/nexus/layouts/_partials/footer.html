@@ -1,3 +1,6 @@
+{{ if .IsHome }}
+  {{ partial "home-footer.html" . }}
+{{ else }}
 {{- /*
   页脚：暖棕底 + 奶油字，和顶栏呼应。
 
@@ -14,13 +17,13 @@
 
   <div class="footer-cols">
     <div class="footer-col">
-      <p class="footer-heading">导航</p>
+      <p class="footer-heading">{{ T "navigation" }}</p>
       {{- partial "menu.html" (dict "menuID" "main" "page" . "class" "footer-menu") }}
-      <a class="footer-cottage-link" href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") }}">锦鲤兔小窝 →</a>
+      <a class="footer-cottage-link" href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") }}">{{ T "cottageName" }} →</a>
     </div>
     {{- with site.Params.social }}
     <div class="footer-col">
-      <p class="footer-heading">联系</p>
+      <p class="footer-heading">{{ T "contact" }}</p>
       <ul class="social">
         {{- range . }}
         {{- /* 站内地址（例如配置里的 /index.xml）由 social-url.html 换成带 baseURL 前缀的地址 */}}
@@ -36,12 +39,12 @@
     {{- end }}
     {{- if .IsHome }}
     <div class="footer-col">
-      <p class="footer-heading">友情链接</p>
+      <p class="footer-heading">{{ T "friends" }}</p>
       <ul class="social">
         <li>
           <a href="https://hencte.top/" target="_blank" rel="noopener noreferrer">
-            <span class="social-icon" aria-hidden="true">友</span>
-            亦幸小阁<span class="arrow" aria-hidden="true">↗</span>
+            <span class="social-icon" aria-hidden="true">♥</span>
+            {{ T "friend" }}<span class="arrow" aria-hidden="true">↗</span>
           </a>
         </li>
       </ul>
@@ -56,11 +59,13 @@
   </p>
   <p class="footer-meta">
     <span>Hugo {{ hugo.Version }}</span>
-    <span class="icon-credits">图标：KoiBunny 多色像素 SVG</span>
-    <a href="{{ partial "site-url.html" (dict "site" site "file" "sitemap.xml") }}">站点地图</a>
+    <span class="icon-credits">{{ T "credits" }}</span>
+    <a href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/THIRD-PARTY-NOTICES.txt") }}">{{ T "thirdPartyNotices" }}</a>
+    <a href="{{ partial "site-url.html" (dict "site" site "file" "sitemap.xml") }}">{{ T "sitemap" }}</a>
     <a href="{{ partial "site-url.html" (dict "site" site "output" "rss") }}">RSS</a>
     {{- with .GitInfo }}
-    <span title="{{ .Subject }}（{{ .AuthorName }}）">提交 {{ .AbbreviatedHash }}</span>
+    <span title="{{ .Subject }}（{{ .AuthorName }}）">{{ T "commit" }} {{ .AbbreviatedHash }}</span>
     {{- end }}
   </p>
 </div>
+{{ end }}

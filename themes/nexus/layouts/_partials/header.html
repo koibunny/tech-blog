@@ -9,33 +9,44 @@
   <a class="brand" href="{{ site.Home.RelPermalink }}">
     <span class="brand-badge" aria-hidden="true">{{ partial "icon.html" (dict "name" "rabbit") }}</span>
     <span class="brand-text">
+      {{ if .IsHome }}
       <span class="brand-name">{{ site.Title }}</span>
-      {{- with site.Params.tagline }}<span class="brand-tagline">{{ . }}</span>{{ end }}
+      <span class="brand-tagline">{{ site.Params.tagline }}</span>
+      {{ else }}
+      <span class="brand-name">{{ if eq site.Language.Lang "zh-cn" }}锦鲤兔 {{ end }}<b>KoiBunny</b></span>
+      <span class="brand-tagline">AI BLOG &amp; PLAYGROUND</span>
+      {{ end }}
     </span>
   </a>
 
-  <nav id="site-nav" class="site-nav" aria-label="主导航" data-nav>
+  <nav id="site-nav" class="site-nav" aria-label="{{ T "mainNav" }}" data-nav>
     {{- partial "menu.html" (dict "menuID" "main" "page" .) }}
+    {{ if not .IsHome }}<a class="nav-villa" href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") }}">{{ partial "icon.html" (dict "name" "home") }}{{ T "cottage" }}</a>{{ end }}
     <details class="explore-menu" data-explore-menu>
-      <summary class="explore-toggle svg-button">{{ partial "button-frame.html" (dict "id" "header-explore" "variant" "gold") }}<span class="button-content">{{ partial "icon.html" (dict "name" "book-open") }}探索 <span aria-hidden="true">⌄</span></span></summary>
-      <nav class="explore-links" aria-label="探索小窝与作品">
-        <a href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") }}">{{ partial "icon.html" (dict "name" "home") }}锦鲤兔小窝</a>
-        {{ range slice (dict "ref" "skills" "title" "工具箱" "icon" "tools") (dict "ref" "gallery" "title" "图集" "icon" "image") (dict "ref" "videos" "title" "视频" "icon" "video") }}
+      <summary class="explore-toggle svg-button">{{ partial "button-frame.html" (dict "id" "header-explore" "variant" "gold") }}<span class="button-content">{{ partial "icon.html" (dict "name" "book-open") }}{{ T "explore" }} <span aria-hidden="true">⌄</span></span></summary>
+      <nav class="explore-links" aria-label="{{ T "exploreNav" }}">
+        <a href="{{ partial "site-url.html" (dict "site" site "pageRef" "ai-lab") }}">{{ partial "icon.html" (dict "name" "test-tube") }}{{ T "lab" }}</a>
+        <a href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/") }}">{{ partial "icon.html" (dict "name" "home") }}{{ T "cottageName" }}</a>
+        {{ with hugo.Data.games }}<a href="{{ site.Home.RelPermalink }}#games">{{ partial "icon.html" (dict "name" "gamepad") }}{{ T "games" }}</a>{{ end }}
+        {{ range slice (dict "ref" "skills" "title" (T "tools") "icon" "tools") (dict "ref" "gallery" "title" (T "gallery") "icon" "image") (dict "ref" "videos" "title" (T "videos") "icon" "video") }}
         <a href="{{ partial "site-url.html" (dict "site" site "pageRef" .ref) }}">{{ partial "icon.html" (dict "name" .icon) }}{{ .title }}</a>
         {{ end }}
+        {{ if .IsHome }}{{ partial "languages.html" . }}{{ end }}
       </nav>
     </details>
   </nav>
 
-  <label class="site-search" aria-label="搜索当前页面内容">
+  <label class="site-search" aria-label="{{ T "searchLabel" }}">
     <span class="search-icon" aria-hidden="true">{{ partial "icon.html" (dict "name" "search") }}</span>
-    <input type="search" placeholder="搜索文章…" autocomplete="off" data-site-search data-search-url="{{ partial "site-url.html" (dict "site" site "pageRef" "posts") }}">
+    <input type="search" placeholder="{{ T "searchPlaceholder" }}" autocomplete="off" data-site-search data-search-url="{{ partial "site-url.html" (dict "site" site "pageRef" "posts") }}">
     <span class="search-carrot" aria-hidden="true">{{ partial "icon.html" (dict "name" "carrot") }}</span>
   </label>
 
+  {{ if not .IsHome }}{{ partial "languages.html" . }}{{ end }}
+
   <button class="nav-toggle svg-button" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle>
     {{ partial "button-frame.html" (dict "id" "mobile-nav-toggle" "variant" "wood") }}
-    <span class="button-content"><span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">切换导航</span></span>
+    <span class="button-content"><span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="sr-only">{{ T "navToggle" }}</span></span>
   </button>
 </div>
-<p class="search-status sr-only" aria-live="polite" data-search-status></p>
+<p class="search-status sr-only" aria-live="polite" data-search-status data-count="{{ T "searchCount" }}" data-all="{{ T "searchAll" }}"></p>

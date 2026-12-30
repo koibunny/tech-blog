@@ -1,0 +1,72 @@
+.hud nav #journal{background:#ffcf72;color:#50331e;border-color:#ffe6a9;white-space:nowrap}
+#journal svg{width:19px;height:19px}
+#journal b{padding:1px 6px;border-radius:6px;background:#fff3c1;font-size:12px}
+#panel.journal-panel{width:min(550px,93vw);padding:26px 28px 19px}
+.journal-panel h1{margin:4px 0}
+.journal-panel .journal-intro{color:#7b654b;margin:5px 0 20px}
+.trip-list{display:grid;gap:10px}
+.trip-list button{display:grid;grid-template-columns:104px 1fr 74px;align-items:center;gap:14px;text-align:left;padding:8px;color:#453728;background:#fffef7;border:1px solid #e7d9bc;border-radius:15px}
+.trip-list button:hover,.trip-list .stamped{background:#fff3d4;border-color:#e8b769}
+.trip-list img{border:0;width:100%;height:90px;object-fit:cover;border-radius:10px}
+.trip-list strong{font-size:17px;display:block;color:#205850;margin:2px 0 4px}
+.trip-list span{font-size:12px;line-height:1.6}
+.trip-list small{font-size:11px;color:#866848}
+.stamp{display:flex;flex-direction:column;align-items:center;color:#c0af91;gap:6px}
+.stamp svg{border:2px dashed currentColor;border-radius:50%;width:46px;padding:5px;transform:rotate(-13deg)}
+.stamped .stamp,.trip-result .stamp{color:#d6582c}
+.stamped .stamp svg,.trip-result .stamp svg{border-style:solid;outline:1px solid currentColor;outline-offset:2px}
+.trip-result{text-align:center;padding:12px 0}
+.trip-result .stamp svg{width:78px;padding:10px;margin-bottom:20px}
+.trip-result button,.lake-primary,#lake-game button{border:0;color:#275b51;background:#f9f2dd;min-height:44px;border-radius:14px;font-weight:700;padding:10px 18px}
+.journal-panel .lake-primary{background:#205f55;color:white;width:100%;margin:18px 0 5px}
+.lake-primary:disabled{cursor:default;background:#ede5d4;color:#786952}
+.journal-panel .journal-foot{color:#73604b;text-align:center;margin:5px 0 0;font-size:12px}
+.playing :is(.hud,.location,.tour,#hint,#toast,#action-status,#route-progress){display:none}
+#lake-game{position:fixed;inset:0;z-index:7;background:linear-gradient(#0c25264d,transparent 33%,transparent 70%,#0c25265c);touch-action:none;user-select:none}
+.lake-top,.lake-top>div,.lake-tip,.lake-bottom{display:flex;align-items:center;justify-content:center;gap:12px}
+.lake-top{justify-content:space-between;position:absolute;inset:max(16px,env(safe-area-inset-top)) 4% auto;z-index:2}
+.lake-top>div,.lake-tip,#lake-game button.lake-exit,.lake-bottom{background:#fff9eaf7;color:#22584d;box-shadow:0 5px 24px #3e2f1526;border:1px solid #fff5cc;border-radius:18px;font-size:15px;padding:9px 16px}
+.lake-top svg{width:26px;color:#d76632}
+#lake-score{font-size:13px;padding-left:12px;border-left:1px solid #dac9a6}
+.lake-tip,.lake-bottom{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:700;z-index:1}
+.lake-tip{top:max(82px,12%);background:#134841f2;border:1px solid #ffffff6b;color:white;min-height:45px}
+.lake-tip span{font-size:24px}
+.lake-bottom{bottom:max(24px,env(safe-area-inset-bottom));font-size:14px;padding:6px 14px;min-height:46px}
+#lake-game .lake-bottom button{background:#23675b;color:#fff9e6}
+#lake-game .lake-bottom:has([data-repeat]){padding:4px}
+#lake-game .lake-bottom button:disabled{opacity:.56}
+#lake-game .lake-field button{position:absolute;transform:translate(-50%,-50%);padding:0;background:none}
+#lake-game .star-lamp{top:var(--cord);width:clamp(58px,16vw,124px);aspect-ratio:1.03;isolation:isolate}
+.star-lamp:before{content:"";position:absolute;bottom:100%;height:55vh;width:3px;background:#704126;left:50%;z-index:-1}
+.star-lamp span{position:relative;display:grid;place-items:center;color:#fff8dd;text-shadow:0 2px 3px #62301d70;font-size:clamp(25px,7vw,55px);width:100%;height:100%;border-radius:47%;border:3px solid #633a27;box-shadow:inset 0 -8px 14px #532a2744,0 10px 40px #331d2b5c;background:repeating-linear-gradient(90deg,transparent 0 12%,#76333038 12% 14%),radial-gradient(ellipse at 50% 25%,#fff4,transparent 65%),var(--hue)}
+.star-lamp span:before,.star-lamp span:after{content:"";position:absolute;width:48%;height:12%;background:#a96534;border:2px solid #523325;border-radius:6px;top:-9%;box-shadow:inset 0 3px #ffc764}
+.star-lamp span:after{top:auto;bottom:-9%}
+.star-lamp small{display:block;background:#54402ed9;color:white;width:24px;margin:13px auto;border-radius:8px}
+.star-lamp.lit span{transform:scale(1.2);filter:brightness(1.3);color:#512819;outline:5px solid #fffdd1;box-shadow:0 0 42px 26px #ffd43d, inset 0 0 18px #fff5bd}
+#lake-game .moth{width:clamp(72px,12vw,112px);filter:drop-shadow(0 4px 5px #4d342587)}
+.butterfly{width:100%;display:block;overflow:visible}
+.moth b{display:grid;place-items:center;background:#fff9eb;color:#663624;border-radius:50%;border:2px solid #73472c;width:31px;height:31px;margin:-8px auto 0;position:relative}
+.moth.found{filter:drop-shadow(0 0 14px #fff7ae) brightness(1.22)!important}
+@media(prefers-reduced-motion:no-preference){#lake-game:not(.calm) .wing{animation:flutter .52s ease-in-out infinite alternate}}
+@keyframes flutter{to{transform:scaleX(.64) rotate(9deg)}}
+#lake-game .fish-aim{width:clamp(63px,9vw,110px);aspect-ratio:1;border-radius:50%;border:4px dashed #ffed92;box-shadow:0 0 9px #3e4a35,inset 0 0 12px #fff095}
+.fish-aim:before{content:"";position:absolute;top:-24px;left:calc(50% - 12px);border:12px solid transparent;border-top:15px solid #fff2a3}
+#lake-game .fish-aim.fed{border:4px solid #ffffdc;box-shadow:0 0 12px 7px #ffe577}
+.fish-aim.fed:after{content:"♥";color:#ff6453;font-size:40px;text-shadow:0 2px white}
+.cast-track{position:relative;width:min(49vw,350px);height:20px;border-radius:12px;background:#204e49}
+.cast-track i,.cast-track b{position:absolute;top:0;height:100%;border-radius:4px;background:#f6b533;box-shadow:inset 0 0 0 2px #ffdd6f}
+.cast-track b{background:white;top:-6px;height:32px;width:8px;transform:translateX(-50%);box-shadow:0 1px 4px #382713}
+@media(max-width:560px){
+ #panel.journal-panel{padding:22px 14px 12px}
+ .trip-list button{grid-template-columns:1fr 69px;gap:6px;padding:10px 12px}
+ .trip-list img{display:none}
+ .lake-top{gap:5px;inset:12px 10px auto}.lake-top>div,#lake-game button.lake-exit{font-size:13px;gap:6px;padding:8px 10px}
+ .lake-top svg{width:20px}#lake-score{font-size:11px;padding-left:6px}
+ .lake-tip{font-size:14px;top:80px}.lake-bottom{font-size:13px;padding-inline:8px}
+}
+@media(max-height:510px){
+ .lake-top{top:6px}.lake-top>div,#lake-game button.lake-exit{font-size:12px;padding:6px 8px;gap:5px}
+ .lake-tip{font-size:12px;top:6px;left:auto;right:95px;transform:none}
+ .lake-bottom{bottom:6px;padding:3px 8px;font-size:12px}
+ #lake-game .moth{width:58px}#lake-game .star-lamp{width:70px}
+}

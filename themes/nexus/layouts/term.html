@@ -2,10 +2,10 @@
   <div class="wrap page-pad">
     <header class="page-head">
       <p class="eyebrow">
-        <a href="{{ partial "site-url.html" (dict "site" site "pageRef" "tags") }}">全部标签</a>
+        <a href="{{ partial "site-url.html" (dict "site" site "pageRef" "tags") }}">{{ T "allTags" }}</a>
       </p>
       <h1 class="page-head-title"><span class="term-hash" aria-hidden="true">#</span>{{ .Title }}</h1>
-      <p class="page-head-meta">{{ len .Pages }} 篇</p>
+      <p class="page-head-meta">{{ printf (T "postsCount") (len .Pages) }}</p>
     </header>
 
     <div class="post-grid">

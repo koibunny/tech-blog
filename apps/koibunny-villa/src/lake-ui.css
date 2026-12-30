@@ -1,0 +1,82 @@
+/* Compact travel controls leave the middle of the scene open. */
+body .hud{inset:18px 22px auto;align-items:flex-start;gap:8px}
+body .hud .brand,body .hud nav,body .tour{background:#fffcf1f5;border:1px solid #fff5d7;border-radius:21px;box-shadow:0 4px 16px #31231432,0 1px 2px #331b1030;backdrop-filter:blur(14px)}
+body .hud .brand{gap:10px;padding:8px 15px 8px 8px;white-space:nowrap}
+body .hud .brand small{letter-spacing:1px}
+body .hud nav{padding:5px;gap:2px;flex-wrap:nowrap}
+body .hud nav :is(button,a),body .hud nav #compare{box-shadow:none;border:0;background:none;backdrop-filter:none;min-height:40px;padding:8px 11px;border-radius:15px;font-size:13px;color:#384d42;min-width:39px}
+body .hud nav button:hover,body .hud nav a:hover,body .hud nav #compare:hover{background:#f7e6bf}
+body .hud nav #journal{background:#ffcf72;color:#50331e}
+body .hud nav #journal:hover{background:#ffbe44}
+body .hud nav #compare[aria-pressed=false]{background:#9a573c;color:white}
+body .hud :is(#settings,#help){font-size:16px}
+body .hud nav a{color:#276b60}
+body .location{left:23px;top:84px;border-radius:12px;background:#163e37db;padding:7px 13px;text-shadow:none;max-width:90vw;color:#fffbee}
+.location i{border-radius:50%;background:#ffcb5f;box-shadow:0 0 0 3px #ffe27942}
+body #action-status{top:125px;left:22px}
+body .tour{padding:6px;gap:4px;align-items:center;max-width:calc(100vw - 24px)}
+body .tour button,body #dock button{font-size:14px;font-weight:700;min-height:45px;border-radius:15px;padding-inline:15px}
+body #all-rooms{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#195b52;color:white}
+body #all-rooms:hover{background:#26796b}
+body #dock{gap:2px}
+body #dock button:is([data-go=play],[data-go=festival]){background:#ffd37d;color:#613d1c}
+body #dock button:is([data-go=play],[data-go=festival]):hover{background:#ffbb4e}
+body #next-room{border-radius:0 14px 14px 0}
+body #next-room:after{content:" ›";font-size:16px}
+body #panel{background:#fffaf0;border:1px solid #f4dcaf;border-radius:24px;box-shadow:0 24px 100px #142c2770;padding:28px;color:#463727}
+body #panel::backdrop{background:#142c27a3;backdrop-filter:blur(5px)}
+body #panel h1{color:#22564d}
+body #panel .close{background:#f0e6d3;border:none;color:#4e4334;border-radius:50%;min-width:38px;min-height:38px}
+#panel .close:hover{background:#ffd37d}
+#panel .settings-form :is(button,select){border:1px solid #d6be8b;border-radius:12px}
+#panel .settings-form button{background:#ffcf72;font-weight:700}
+body #toast,body .object-hint button{border:1px solid #e5ca90;border-radius:14px;box-shadow:0 6px 16px #3c311b32}
+body #toast{pointer-events:none;width:max-content;bottom:140px}
+.fast-trip{display:flex;align-items:center;font-weight:700;gap:6px;cursor:pointer}
+.fast-trip input{width:18px;height:18px;accent-color:#195b52}
+@media(max-width:960px){
+ body .hud{inset:12px 12px auto}
+ body .hud nav :is(button,a),body .hud nav #compare{padding:6px 8px;gap:5px;min-width:32px;font-size:12px}
+ body .hud .brand strong{font-size:13px}
+ body .location{left:13px;top:70px}
+ body #action-status{top:110px;left:13px}
+}
+@media(max-width:740px){
+ body .hud .brand{display:none}
+ body .hud nav{margin-left:auto;align-items:center;padding:4px}
+ body .hud nav a,body .hud nav #help{display:flex}
+ body .hud nav #camera span,body .hud nav #wave,body .hud nav a span{display:none}
+ body .hud #camera{font-size:17px}
+ body .tour{flex-wrap:wrap;padding:4px;justify-content:center;gap:3px}
+ body .tour button,body #dock button{min-height:39px;padding:6px 9px;font-size:12px;border-radius:13px}
+ body #dock{justify-content:center;flex-wrap:wrap}
+ body #all-rooms{gap:4px}
+ body #panel{padding:20px 16px}
+ body #next-room:after{display:none}
+}
+@media(max-width:550px){
+ body .hud{inset:9px 8px auto}
+ body .hud nav{width:100%;justify-content:space-between}
+ body .hud nav :is(button,a),body .hud nav #compare{padding:6px;min-width:30px;min-height:38px;gap:4px}
+ body .hud nav #journal svg{width:15px;height:15px}
+ body #journal b{font-size:11px;padding:1px 4px}
+ body .location{top:62px;left:10px}body #action-status{top:100px;left:10px}
+ body .tour{max-width:calc(100vw - 14px);width:max-content;display:grid;grid-template-columns:1fr 1fr;border-radius:19px;bottom:max(10px,env(safe-area-inset-bottom))}
+ body #dock{grid-column:1/-1;grid-row:1;gap:0}
+ body #dock button{font-size:12px;padding:5px clamp(6px,2vw,10px)}
+ body #all-rooms{grid-row:2}
+ body #next-room{border:0}
+ body #route-progress{bottom:113px}
+ body #toast{bottom:154px}
+ body .atlas-lead{font-size:12px}body .atlas-lead button{padding:10px;font-size:12px}
+}
+@media(max-width:370px){
+ body .hud nav #journal svg{display:none}
+ body .hud nav :is(button,a),body .hud nav #compare{min-width:27px;font-size:11px;padding:4px}
+ body #dock button{padding:4px 5px}
+}
+@media(max-height:500px){
+ body .hud{top:5px}
+ body .tour{bottom:6px;padding:4px}
+ body .tour button,body #dock button{min-height:34px;font-size:12px;padding:6px 10px}
+}

@@ -1,0 +1,84 @@
+/* Keep the language picker within reach even when the main menu collapses. */
+.header-inner { grid-template-columns: auto minmax(0,1fr) clamp(128px,12vw,205px) auto; gap: 12px; }
+.language-menu { position: relative; z-index: 11; }
+.language-menu summary, .language-menu a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  border-radius: 10px;
+  color: #20574d;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.language-menu summary::-webkit-details-marker { display: none; }
+.language-menu summary { background: #f4efd9; border: 1px solid #d2bf95; }
+.language-menu nav {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 145px;
+  padding: 6px;
+  border: 1px solid #cdb791;
+  border-radius: 14px;
+  background: #fffaea;
+  box-shadow: 0 10px 30px #4b312c38;
+}
+.language-menu :is(summary,a):hover, .language-menu[open] summary { background: #efe7ce; }
+.language-menu [aria-current] { background: #ffe3a0; color: #4a2c22; }
+.language-menu [aria-current]::after { content: "✓"; margin-left: auto; }
+.welcome-text { text-align: center; padding: 48px 22px; line-height: 1.5; border-radius: 22px; background: #fffaea; border: 3px solid #694634; }
+.welcome-text .ui-icon { width: 78px; height: 78px; }
+.welcome-text + button::before { content: "×"; font-size: 26px; color: #694634; }
+html:not(:lang(zh)) .brand-name b { display: inline; }
+html:lang(en) .hero .hero-lead { letter-spacing: .01em; }
+html:lang(en) .hero-copy .hero-brand-title { letter-spacing: -.035em; }
+html:lang(en) .hero-title em { margin-left: .08em; }
+html:not(:lang(zh)) :is(.category-text, .project-card-title, .article-title, .article-lead, .page-head-title, .prose) { overflow-wrap: anywhere; }
+html:not(:lang(zh)) .category-card .button-content { white-space: normal; }
+@media (min-width:1181px) and (max-width:1450px) {
+  .header-inner { padding-inline: 18px; gap: 8px; }
+  .site-nav { gap: 3px; }
+  .site-nav .menu-item a, .site-nav .explore-toggle, .nav-villa { padding-inline: 7px; font-size: 14px; }
+  .site-nav .button-content { gap: 4px; }
+  .search-carrot { display: none; }
+}
+@media (max-width:1180px) {
+  .header-inner { grid-template-columns: auto minmax(0,1fr) auto auto; }
+}
+@media (max-width:680px) {
+  .header-inner { gap: 6px; padding-inline: 9px; }
+  .language-menu summary { padding-inline: 7px; font-size: 13px; gap: 4px; }
+  .language-menu summary span { display: none; }
+  .welcome-dialog { width: min(92vw, 460px); }
+  html:not(:lang(zh)) .hero-copy .hero-brand-title { font-size: clamp(26px,8vw,42px); }
+  html:not(:lang(zh)) .hero .hero-actions .svg-button { font-size: 13px; padding-inline: 11px; }
+  html:not(:lang(zh)) .hero .hero-lead { padding-inline: 8px; font-size: clamp(12px,3.5vw,15px); }
+  html:not(:lang(zh)) .section-head { flex-wrap: wrap; row-gap: 6px; }
+  html:not(:lang(zh)) .destination-grid img { max-width: 34%; }
+  html:not(:lang(zh)) .destination-grid a { gap: 6px; }
+  html:not(:lang(zh)) .cottage-link { font-size: 12px; }
+}
+@media (max-width:420px) {
+  .site-search { padding-inline: 5px; }
+  .site-search .search-icon { display: none; }
+  .language-menu summary { padding-inline: 5px; }
+  html:not(:lang(zh)) .destination-grid b { font-size: 12px; }
+  html:not(:lang(zh)) .destination-grid small { font-size: 10px; }
+  html:not(:lang(zh)) .hero .hero-actions { gap: 6px; }
+  html:not(:lang(zh)) .hero .hero-actions .button-content { gap: 3px; }
+}
+@media (max-width: 490px) {
+  .brand-name b:lang(zh) { display: none; }
+  html:lang(en) .about-panel { display: grid; grid-template-columns: auto 1fr; }
+  html:lang(en) .about-panel a { grid-column: 2; justify-self: start; }
+  html:lang(en) .about-panel .hello { grid-row: 1 / span 2; }
+}
+@media (max-width: 390px) {
+  html:lang(en) .section-title { font-size: 1.15rem; }
+  html:lang(en) .section-more { font-size: .76rem; }
+}

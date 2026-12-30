@@ -10,8 +10,8 @@
   结束 Go 模板注释，模板在 1:1 处直接解析失败。
 */ -}}
 {{- $type := .Get "type" | default "info" -}}
-{{- $labels := dict "info" "说明" "tip" "提示" "warn" "注意" "danger" "警告" -}}
-{{- $title := .Get "title" | default (index $labels $type) | default "说明" -}}
+{{- $labels := dict "info" (T "info") "tip" (T "tip") "warn" (T "warn") "danger" (T "danger") -}}
+{{- $title := .Get "title" | default (index $labels $type) | default (T "info") -}}
 <aside class="callout callout-{{ $type }}">
   <p class="callout-title">{{ $title }}</p>
   <div class="callout-body">{{ .Inner | markdownify }}</div>

@@ -1,0 +1,25 @@
+<div class="book-footer">
+  <span class="book-signature">
+    <button type="button" data-open-welcome hidden aria-label="{{ T "openWelcome" }}">{{ partial "icon.html" (dict "name" "carrot") }}</button>
+    © {{ now.Year }} KoiBunny
+  </span>
+  <a href="{{ partial "site-url.html" (dict "site" site "pageRef" "about") }}">{{ T "navAbout" }}</a>
+  <details>
+    <summary>{{ T "friends" }}</summary>
+    <nav><a href="https://hencte.top/" target="_blank" rel="noopener noreferrer">{{ T "friend" }} ↗</a></nav>
+  </details>
+  <details>
+    <summary>{{ T "categories" }}</summary>
+    <nav class="category-strip">
+      {{ range slice "repro" "reading" "pitfalls" "roadmap" }}
+        <a href="{{ partial "site-url.html" (dict "site" site "pageRef" (cond (eq . "roadmap") "tags" "posts")) }}">{{ T . }}</a>
+      {{ end }}
+    </nav>
+  </details>
+  {{ range site.Params.social }}
+    <a href="{{ partial "social-url.html" (dict "site" site "url" .url) }}">{{ .name }}</a>
+  {{ end }}
+  <a href="{{ partial "site-url.html" (dict "site" site "file" "play/koibunny-villa/THIRD-PARTY-NOTICES.txt") }}">{{ T "thirdPartyNotices" }}</a>
+  <a href="{{ partial "site-url.html" (dict "site" site "file" "sitemap.xml") }}">{{ T "sitemap" }}</a>
+  <a href="#home" aria-label="{{ T "toTop" }}">↑</a>
+</div>

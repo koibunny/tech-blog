@@ -39,15 +39,21 @@
 }
 
 .motion-rail a {
+  position: relative;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   align-items: center;
-  gap: 9px;
+  width: 28px;
   min-height: 28px;
   color: #fff9e9;
 }
 
+/* 收起的标签不占用下方卡片的悬停和点击区域。 */
 .motion-rail span {
+  position: absolute;
+  right: 100%;
+  white-space: nowrap;
+  pointer-events: none;
   padding: 3px 8px;
   background: rgba(19,31,56,.88);
   border: 2px solid rgba(255,249,229,.72);
@@ -72,7 +78,7 @@
 }
 
 .motion-rail a:hover span,
-.motion-rail a:focus-visible span { opacity: 1; transform: none; }
+.motion-rail a:focus-visible span { opacity: 1; transform: none; pointer-events: auto; }
 .motion-rail a.is-current i { background: #ff9c23; box-shadow: 0 0 0 3px rgba(255,216,107,.3), 2px 2px 0 rgba(51,30,27,.45); transform: rotate(45deg) scale(1.25); }
 .motion-rail a:focus-visible { outline: 0; }
 .motion-rail a:focus-visible i { outline: 3px solid var(--navy); outline-offset: 3px; }
@@ -174,7 +180,7 @@
   width: min(690px, 50vw);
   margin-left: clamp(300px, 31vw, 520px);
   text-align: center;
-  font-family: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-family: var(--font-sans);
   transform: translate3d(calc(var(--hero-x) * .12), calc(var(--hero-y) * .12), 0);
   transition: transform .7s cubic-bezier(.2,.75,.2,1);
 }
@@ -186,7 +192,7 @@
   justify-items: center;
   gap: 8px;
   color: #fff8ec;
-  font-family: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-family: var(--font-sans);
   font-weight: 900;
   line-height: 1.04;
   text-align: center;
@@ -275,7 +281,7 @@
   min-height: 48px;
   padding-inline: 20px;
   font-size: .94rem;
-  font-family: "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: .01em;
 }
 

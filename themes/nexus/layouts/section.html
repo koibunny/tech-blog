@@ -10,7 +10,7 @@
 
   <div class="wrap page-pad">
     <header class="page-head">
-      <p class="eyebrow">{{ if $isProject }}项目{{ else }}文章{{ end }}</p>
+      <p class="eyebrow">{{ if $isProject }}{{ T "project" }}{{ else }}{{ T "article" }}{{ end }}</p>
       <h1 class="page-head-title">{{ .Title }}</h1>
       {{- with .Description }}
       <p class="page-head-lead">{{ . }}</p>
@@ -18,7 +18,7 @@
       {{- with .Content }}
       <div class="prose page-head-intro">{{ . }}</div>
       {{- end }}
-      <p class="page-head-meta">{{ len $pages }} 个条目</p>
+      <p class="page-head-meta">{{ printf (T "items") (len $pages) }}</p>
     </header>
 
     {{- /* 参考页首页那排图标方块，这里复用到列表页顶部：
@@ -27,15 +27,15 @@
     <ul class="category-row">
       <li class="category-card">
         <span class="category-icon" aria-hidden="true">✔</span>
-        <span class="category-text"><b>active</b><small>在维护 · 持续提交</small></span>
+        <span class="category-text"><b>active</b><small>{{ T "active" }}</small></span>
       </li>
       <li class="category-card">
         <span class="category-icon" aria-hidden="true">🔧</span>
-        <span class="category-text"><b>wip</b><small>进行中 · 随时会改</small></span>
+        <span class="category-text"><b>wip</b><small>{{ T "wip" }}</small></span>
       </li>
       <li class="category-card">
         <span class="category-icon" aria-hidden="true">🗄</span>
-        <span class="category-text"><b>archived</b><small>已归档 · 只读留存</small></span>
+        <span class="category-text"><b>archived</b><small>{{ T "archived" }}</small></span>
       </li>
     </ul>
     {{- end }}

@@ -6,8 +6,8 @@
   https://gohugo.io/methods/page/fragments/
 */ -}}
 {{- with .Fragments.Headings }}
-<aside class="toc" aria-label="目录">
-  <p class="toc-heading">目录</p>
+<aside class="toc" aria-label="{{ T "toc" }}">
+  <p class="toc-heading">{{ T "toc" }}</p>
   {{ $.TableOfContents }}
 </aside>
 {{- end -}}

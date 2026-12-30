@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 import * as T from 'three';
 import {loadFurniture} from './load-furniture';
 import type {Hotspot} from './world';
@@ -32,11 +33,11 @@ export function installSalon(root:T.Group,legacy:T.Group,spots:Hotspot[],lamp:T.
  function choose(use:boolean){
   modern=use&&ready;legacy.visible=!modern;floor.visible=modern;if(kit)kit.visible=modern;
   seat.activity!.anchor=modern?[-7.10,seatY,-6.69]:[-7.10,.87,-6.75];
-  title.textContent=modern?'临湖全屋  /  新版':'临湖全屋  /  原版';
-  button.textContent=modern?'看原版':'看新版';
+  title.textContent=modern?tr('临湖全屋  /  新版'):tr('临湖全屋  /  原版');
+  button.textContent=modern?tr('看原版'):tr('看新版');
   button.setAttribute('aria-pressed',String(modern));light(lit);
  }
- button.disabled=true;button.textContent='布置中…';title.textContent='临湖客厅';
+ button.disabled=true;button.textContent=tr('布置中…');title.textContent=tr('临湖客厅');
  function free(group:T.Group){
   const tex=new Set<T.Texture>();
   group.traverse(m=>{if(m instanceof T.Mesh){m.geometry.dispose();for(const a of (Array.isArray(m.material)?m.material:[m.material])){for(const t of Object.values(a))if(t instanceof T.Texture)tex.add(t);a.dispose()}}});
@@ -63,7 +64,7 @@ export function installSalon(root:T.Group,legacy:T.Group,spots:Hotspot[],lamp:T.
    if(!found||!shade)throw Error('家具模块不完整');
    root.add(kit);ready=true;button.disabled=false;choose(url.get('room')!=='old');refresh();
    button.onclick=()=>{choose(!modern);refresh()};
-  }catch(err){if(disposed)return;console.warn('客厅升级包暂不可用',err);choose(false);button.textContent='重载家具';button.disabled=false;button.onclick=()=>{button.disabled=true;void load(refresh)}}
+  }catch(err){if(disposed)return;console.warn('客厅升级包暂不可用',err);choose(false);button.textContent=tr('重载家具');button.disabled=false;button.onclick=()=>{button.disabled=true;void load(refresh)}}
  }
  return {load,light,contact,dispose(){disposed=true;button.onclick=null;if(kit){root.remove(kit);free(kit)}o.dispose()},get modern(){return modern},get ready(){return ready},get seatY(){return seatY}};
 }

@@ -12,7 +12,7 @@ assert.equal(checks['X-Content-Type-Options'],'nosniff');
 assert.match(checks['Strict-Transport-Security'],/^max-age=[1-9]\d*/);
 assert.ok(checks['Content-Security-Policy'].split('; ').includes("frame-ancestors 'self'"));
 const policy=checks['Content-Security-Policy'].split('; frame-ancestors')[0];
-for(const rule of ["script-src 'self'","base-uri 'none'","object-src 'none'","script-src-attr 'none'"]) assert.ok(policy.split('; ').includes(rule),rule);
+for(const rule of ["script-src 'self'","base-uri 'none'","object-src 'none'","script-src-attr 'none'","font-src 'none'"]) assert.ok(policy.split('; ').includes(rule),rule);
 
 const forbidden=/(^|\/)(\.env(?!\.example$)(?:\..+)?|\.git|\.local|\.npmrc|credentials\.json|id_(?:rsa|ed25519)|[^/]+\.(?:pfx|pem|jks|key|p12|bak|tmp|sql|sqlite\d*|kdbx|bundle))$/i;
 const secret=/(?:AKIA[0-9A-Z]{16}|github_pat_[a-zA-Z0-9_]{40,}|gh[pousr]_[A-Za-z0-9]{30,}|sk-[a-zA-Z0-9_-]{26,}|AIza[\w-]{35}|-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----)/;

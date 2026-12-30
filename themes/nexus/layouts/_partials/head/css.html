@@ -14,10 +14,20 @@
   "css/components/home.css"
   "css/components/cards.css"
   "css/components/cottage.css"
+  "css/components/games.css"
   "css/components/media.css"
   "css/components/article.css"
   "css/components/footer.css"
+  "css/components/lakeside.css"
+  "css/components/languages.css"
 -}}
+{{- $bundle := "css/bundle.css" -}}
+{{- if .IsHome -}}
+  {{- $bundle = "css/cream-home.css" -}}
+  {{- $paths = slice "css/base.css" "css/components/effects.css" "css/components/welcome.css"
+    "css/components/header.css" "css/components/home.css" "css/components/cottage.css"
+    "css/components/games.css" "css/components/cream-home.css" -}}
+{{- end -}}
 {{- $assets := slice -}}
 {{- range $paths -}}
   {{- with resources.Get . -}}
@@ -26,7 +36,7 @@
     {{- errorf "head/css.html: 缺少样式文件 assets/%s" . -}}
   {{- end -}}
 {{- end -}}
-{{- with $assets | resources.Concat "css/bundle.css" -}}
+{{- with $assets | resources.Concat $bundle -}}
   {{- if hugo.IsProduction -}}
     {{- with . | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">

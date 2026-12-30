@@ -1,0 +1,27 @@
+<section class="games-section" id="games" aria-labelledby="games-title" data-motion-section>
+  <div class="book-heading">
+    <h2 id="games-title">{{ partial "icon.html" (dict "name" "gamepad") }}{{ T "games" }}</h2>
+    <p class="games-hint">
+      <span class="games-hover">{{ T "hover" }}</span>
+      <span class="games-tap">{{ T "tap" }}</span>
+    </p>
+  </div>
+  <div class="game-grid">
+    {{- range . }}
+    {{- $game := . }}
+    {{- with index (.translations | default dict) site.Language.Lang }}{{ $game = merge $game . }}{{ end }}
+    {{- $base := printf "games/%s/" .id }}
+    <button class="game-preview" type="button" data-game-preview aria-label="{{ printf (T "gamePreview") $game.title }}" aria-pressed="false">
+      <span class="game-screen">
+        <img src="{{ printf "%scover.webp" $base | relURL }}" alt="{{ $game.title }}" width="960" height="540" loading="lazy" decoding="async">
+        <video data-src="{{ printf "%spreview.mp4" $base | relURL }}" muted playsinline loop preload="none" aria-hidden="true"></video>
+        <span class="game-control" aria-hidden="true"></span>
+      </span>
+      <span class="game-caption">
+        <strong>{{ $game.title }}</strong>
+        <span class="game-genre">{{ $game.genre }}</span>
+      </span>
+    </button>
+    {{- end }}
+  </div>
+</section>

@@ -52,10 +52,9 @@
   --frame: 4px;
   --hair: 3px;
 
-  --font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-    system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas,
-    "Courier New", monospace;
+  /* Device fonts only. The site does not distribute font software. */
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
 
   /* 硬阴影：像素风的立体感全靠它，模糊半径为 0 */
   --sh-1: 3px 3px 0 var(--brown-900);

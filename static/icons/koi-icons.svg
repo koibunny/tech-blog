@@ -51,4 +51,11 @@
   </symbol>
   <symbol id="image" viewBox="0 0 32 32"><path d="M3 5h26v23H3Z" fill="#fff3cd" stroke="#40251f" stroke-width="3"/><path d="m5 24 7-10 6 7 5-5 4 8Z" fill="#6caf73"/><path d="M21 9h5v5h-5Z" fill="#ffbd42"/></symbol>
   <symbol id="video" viewBox="0 0 32 32"><path d="M3 5h26v22H3Z" fill="#77bce0" stroke="#40251f" stroke-width="3"/><path d="m13 10 10 6-10 6Z" fill="#fff4cb"/><path d="M9 30h14" stroke="#40251f" stroke-width="3"/></symbol>
+  <symbol id="gamepad" viewBox="0 0 32 32">
+    <path fill="#48291f" d="M4 6h24v2h2v6h2v12h-2v2h-6v-2h-2v-3H10v3H8v2H2v-2H0V14h2V8h2Z"/>
+    <path fill="#ffbd42" d="M5 9h22v6h2v10h-4v-3h-2v-2H9v2H7v3H3V15h2Z"/>
+    <path fill="#fff0ac" d="M5 9h22v2H5z"/>
+    <path fill="#48291f" d="M8 12h3v2h2v3h-2v2H8v-2H6v-3h2Z"/>
+    <path fill="#286097" d="M18 15h4v4h-4Z"/><path fill="#bf3d32" d="M23 12h4v4h-4Z"/>
+  </symbol>
 </svg>

@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 import {makeFittings} from './fittings';
 import * as T from 'three';
 import {installSalon} from './salon';
@@ -8,18 +9,23 @@ import {DESIGN_HEIGHTS as HEIGHTS,HEIGHTS as WORLD_HEIGHTS,raiseY,levelOffset,ST
 import {createHeightBuild} from './height-build';
 import {createRoofSwing} from './roof-swing';
 import {createGarden} from './garden-art';
+import {createVillaExterior} from './villa';
+import {offshore} from './garden-layout';
+import {addLakeLights} from './lake-lights';
+import {createWater} from './water';
 import {makeWindowMaterials} from './glass';
 import {createDetails} from './details';
 import {createDoors} from './doors';
 import {createLighting} from './lighting';
 import {addRefinements} from './refinements';
-import {createLandscape} from './landscape';
+import {createLandscape,createMeadow} from './landscape';
 import {createDuvet} from './duvet';
 import {addRoofGarden} from './roof-garden';
 import {addEntryPavilion} from './entry-pavilion';
+import {createLakeside} from './lakeside';
 import {createLabBuilding} from './lab-architecture';
 import type {ActivitySpec,ActivityKind} from './activity';
-export interface Hotspot{id:string;label:string;at:T.Vector3;approach:Point;level:Level;labFloorId?:string;activity?:ActivitySpec;kind:'album'|'tv'|'lamp'|'bench'|'guide'|'articles'|'projects'|'skills'|'life'|'door'|'lab'|'lift'}
+export interface Hotspot{id:string;label:string;at:T.Vector3;approach:Point;level:Level;labFloorId?:string;activity?:ActivitySpec;kind:'album'|'tv'|'lamp'|'bench'|'guide'|'articles'|'projects'|'skills'|'life'|'door'|'lab'|'lift'|'city'}
 export function buildWorld(scene:T.Scene){
  resetRandom();
  const heightBuild=createHeightBuild(),blocks=heightBuild.blocks,occluders=heightBuild.occluders;const root=new T.Group();scene.add(root);const textures=makeTextures(),materials=new Map<string,T.MeshLambertMaterial>(),batches=new Map<T.Material,T.Matrix4[]>(),pickFloors:T.Mesh[]=[],pickObjects:T.Mesh[]=[],hotspots:Hotspot[]=[],unique:T.Object3D[]=[];
@@ -45,8 +51,15 @@ export function buildWorld(scene:T.Scene){
  const sky=new T.Mesh(new T.SphereGeometry(150,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,toneMapped:false,uniforms:{top:{value:new T.Color('#039cfb')},bottom:{value:new T.Color('#039cfb')}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 top;uniform vec3 bottom;varying vec3 p;void main(){float t=clamp(normalize(p).y*1.3,0.,1.);gl_FragColor=vec4(mix(bottom,top,t),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));root.add(sky);unique.push(sky);
  scene.fog=new T.Fog('#b9dce1',64,165);
  const hemi=new T.HemisphereLight('#e3f3ff','#b9af91',1.6);scene.add(hemi);const sun=new T.DirectionalLight('#fff0d1',2.25);sun.position.set(-24,42,22);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-38,right:38,top:35,bottom:-30,near:1,far:100});sun.shadow.bias=-.0005;sun.shadow.normalBias=.04;scene.add(sun,sun.target);
- floor(61,49,0,6,'grass',-.02);floor(180,105,0,82.5,'grass',-.03);floor(100,49,-80.5,6,'grass',-.03);floor(100,49,80.5,6,'grass',-.03);floor(170,110,0,-72,'water',-.14,'#ffffff');
- const landscape=createLandscape(root);
+ pickFloors.push(createMeadow(root,textures.grass));
+ const landscape=createLandscape(root),water=createWater(root),villa=createVillaExterior(root);
+ function followView(eye:T.Vector3,at:Point,level:Level){
+  villa.update(eye,at,level);
+  sky.position.copy(eye);
+  // Preserve the original composition close to the house, then follow long walks.
+  const f=T.MathUtils.smoothstep(Math.hypot(eye.x,eye.z),25,85);
+  landscape.panorama.position.set(eye.x*f,21,eye.z*f);
+ }
  // Cloud silhouettes and forest ridges are painted into the distant panorama.
  heightBuild.setMode('structure');
  // Main L-shaped house: west double-height living hall, east two-storey volume.
@@ -54,6 +67,7 @@ export function buildWorld(scene:T.Scene){
  box(14,.45,16,-7,-.22,-4,'#ffffff','stone');box(14,.45,28,7,-.22,-2,'#ffffff','stone');box(8,.35,18,-18,-.18,-2,'#ffffff','stone');
  const timber='#e6ba8d';
  function column(x:number,z:number,h=7.4){solid(.30,h,.30,x,h/2,z,timber,'wood');box(.48,.16,.48,x,.08,z,'#b3a58e','stone');box(.42,.13,.42,x,h-.12,z,'#ffffff','wood');}
+ const followObstacles:T.Box3[]=[];
  const {pane:glassMaterial,sheen:glintMaterial,reflection:glassReflection}=makeWindowMaterials();
  const doors=createDoors(root,blocks,glassMaterial),windows:Block[]=[];
  function glazing(w:number,h:number,x:number,y:number,z:number,turn=false){
@@ -63,6 +77,10 @@ export function buildWorld(scene:T.Scene){
   if(Math.abs(top-3.6)<.29)top=3.70;else if(Math.abs(top-7.4)<.29)top=7.49;
   h=top-bottom;y=(top+bottom)/2;
   const barrier={x,z,w:turn?.10:w,d:turn?w:.10,bottom:y-h/2,top:y+h/2};blocks.push(barrier);windows.push(barrier);
+  // Stop the walking camera at the facade without making tour cameras collide with glass.
+  followObstacles.push(new T.Box3(
+   new T.Vector3(x-barrier.w/2,barrier.bottom,z-barrier.d/2),
+   new T.Vector3(x+barrier.w/2,barrier.top,z+barrier.d/2)));
   // One two-sided surface prevents duplicate tint across front/back box faces.
   matrix.compose(v.set(x,y,z),q.setFromAxisAngle(new T.Vector3(0,1,0),turn?Math.PI/2:0),scale.set(w,h,1));
   if(!batches.has(glassMaterial))batches.set(glassMaterial,[]);batches.get(glassMaterial)!.push(heightBuild.transform(matrix).clone());
@@ -76,6 +94,8 @@ export function buildWorld(scene:T.Scene){
  for(const z of [-12,-8,-4,0,4])column(-14,z);
  for(const x of [-10,-6,-2,0]){column(x,-12);column(x,4);}
  for(const z of [-10,-6,-2]){glazing(3.7,7,-14,3.65,z,true);blocks.push({x:-14,z,w:.12,d:3.7});}
+ // The short return between the backs of the two wings also borders accessible grass.
+ glazing(3.7,7,0,3.65,-14,true);
  // West garden door is a real 3.2m opening, with a transom above it.
  glazing(3.7,4.2,-14,5.35,2,true);
  for(const x of [-12,-8,-4,-1]){const w=x===-1?1.7:3.7;glazing(w,7,x,3.65,-12);glazing(w,7,x,3.65,4);blocks.push({x,z:-12,w,d:.12},{x,z:4,w,d:.12});}
@@ -117,10 +137,10 @@ export function buildWorld(scene:T.Scene){
  glazing(.6,3.25,0,5.575,4.1,true);glazing(.4,3.25,0,5.575,7.0,true);
  glazing(2.4,.35,0,7.275,5.6,true);
  for(const spec of [
-  {id:'balcony-door',name:'阳台门',x:0,z:5.6,y:3.9,width:2.4,height:3.2,turn:true,level:1 as Level},
-  {id:'garden-door',name:'花园门',x:-14,z:2,y:.04,width:3.2,height:3.25,turn:true,level:0 as Level},
-  {id:'kitchen-door',name:'露台门',x:14,z:-12.5,y:.04,width:4.25,height:2.42,turn:true,level:0 as Level}
- ]){doors.add(spec);hot(spec.id,'打开'+spec.name,'door',[spec.x,spec.y+1.2,spec.z],[spec.x+(spec.x<0?1.15:spec.x>0?-1.15:1.15),spec.z],[.35,2.3,spec.width],spec.level);const proxy=pickObjects[pickObjects.length-1];proxy.userData.doorWidth=spec.width;proxy.userData.doorZ=spec.z;}
+  {id:'balcony-door',name:tr('阳台门'),x:0,z:5.6,y:3.9,width:2.4,height:3.2,turn:true,level:1 as Level},
+  {id:'garden-door',name:tr('花园门'),x:-14,z:2,y:.04,width:3.2,height:3.25,turn:true,level:0 as Level},
+  {id:'kitchen-door',name:tr('露台门'),x:14,z:-12.5,y:.04,width:4.25,height:2.42,turn:true,level:0 as Level}
+ ]){doors.add(spec);hot(spec.id,tr('打开')+spec.name,'door',[spec.x,spec.y+1.2,spec.z],[spec.x+(spec.x<0?1.15:spec.x>0?-1.15:1.15),spec.z],[.35,2.3,spec.width],spec.level);const proxy=pickObjects[pickObjects.length-1];proxy.userData.doorWidth=spec.width;proxy.userData.doorZ=spec.z;}
  railing(-1.8,-4,16,true,3.9);railing(-.9,-12,1.8,false,3.9);
  for(const z of [-16,12])railing(7,z,14,false,7.64);for(const x of [0,14])railing(x,-2,28,true,7.64);
  // Smooth walk surfaces run over visible voxel treads. Both flights are stacked with full headroom.
@@ -147,7 +167,7 @@ export function buildWorld(scene:T.Scene){
  floor(6.5,5.5,-7,-4.6,'rug',.055,'#ffffff');
  for(const z of [-7.1,-2.1])box(6.2,.025,.14,-7,.07,z,'#f3e8c3');for(const x of [-10,-4])box(.14,.025,5,x,.07,-4.6,'#f3e8c3');
  table(-6.5,-3.7,2.5,1.45,.65);box(.64,.10,.48,-6.5,.78,-3.7,'#b84939');box(.53,.05,.41,-6.5,.85,-3.7,'#fbe7be');box(.54,.025,.42,-6.5,.89,-3.7,'#d76748');box(.2,.012,.12,-6.5,.91,-3.7,'#f9d88e');
- hot('album','翻看相册','album',[-6.5,.95,-3.7],[-6.5,-2.1],[.8,.4,.7]);
+ hot('album',tr('翻看相册'),'album',[-6.5,.95,-3.7],[-6.5,-2.1],[.8,.4,.7]);
  // Television is thin and faces into the room; a framed site artwork above the sofa.
  solid(.45,.6,4,-13.2,.3,-6.3,'#e9c891','wood');classic=false;box(.16,1.9,3.2,-13.3,1.85,-6.3,'#253d40');
  classic=false;
@@ -162,12 +182,12 @@ export function buildWorld(scene:T.Scene){
  screenMap.colorSpace=T.SRGBColorSpace;screenMap.repeat.set(.57,.70);screenMap.offset.set(.16,.2);
  const tvmat=new T.MeshBasicMaterial({color:'#fbedd6',toneMapped:false,map:screenMap});const screen=new T.Mesh(new T.PlaneGeometry(2.95,1.65),tvmat);screen.rotation.y=Math.PI/2;screen.position.set(-13.20,1.85,-6.3);root.add(screen);unique.push(screen);
  for(let i=0;i<10;i++)random(); // Preserve the villa's deterministic placement seed.
- hot('tv','看看电视','tv',[-13.1,1.8,-6.3],[-11.6,-6.3],[.8,2.5,3.5]);
+ hot('tv',tr('看看电视'),'tv',[-13.1,1.8,-6.3],[-11.6,-6.3],[.8,2.5,3.5]);
  const artmat=new T.MeshLambertMaterial({map:painting});
  box(3.8,1.7,.1,-7,2.2,-11.84,'#965b2e','wood');const art=new T.Mesh(new T.PlaneGeometry(3.55,1.39),artmat);art.position.set(-7,2.2,-11.77);root.add(art);unique.push(art);
  // Detailed console, hollow bookshelf and small side furniture.
  function shelf(x:number,z:number,y=0){blocks.push({x,z,w:2.2,d:.45,bottom:y,top:y+2.5});occluders.push(new T.Box3(new T.Vector3(x-1.1,y,z-.225),new T.Vector3(x+1.1,y+2.5,z+.225)));for(const dx of [-1.05,1.05])box(.12,2.5,.45,x+dx,y+1.25,z,'#e4bf86','wood');box(2.2,2.5,.06,x,y+1.25,z-.22,'#91603a','wood');for(let j=0;j<5;j++){box(2.1,.09,.44,x,y+.1+j*.55,z,'#edcc98','wood');for(let i=0;i<10;i++)box(.11,.3+random()*.14,.29,x-.89+i*.19,y+.30+j*.55,z+.04,['#ac5e43','#529aad','#d5ac4f','#8e9c63','#e7d4a9'][i%5]);}}
- shelf(-11.7,-11.45);hot('skills-books','查看SKILL技能库','skills',[-11.7,1.35,-11.24],[-11.7,-10.2],[2.3,2.4,.65]);
+ shelf(-11.7,-11.45);hot('skills-books',tr('查看SKILL技能库'),'skills',[-11.7,1.35,-11.24],[-11.7,-10.2],[2.3,2.4,.65]);
  // Kitchen atmosphere is visible across the hall; full interaction is a later stage.
  fits.select("kitchen"); solid(4.5,.9,.7,9.75,.46,-14.9,'#eee1bc','wood');box(4.5,.12,.85,9.75,.96,-14.9,'#eadbb5','stone');fits.select(); fits.select("island");solid(2.7,.95,1.35,10,.48,-10.9,'#dfc08e','wood');box(2.85,.1,1.48,10,.99,-10.9,'#faf0d2','stone');fits.select(); fits.select("table");table(4.2,-11.2,3,1.8,.8);fits.select();chair(4.2,-9.7,Math.PI);chair(2.2,-11.2,Math.PI/2);chair(6.2,-11.2,-Math.PI/2);
 
@@ -180,21 +200,21 @@ export function buildWorld(scene:T.Scene){
  // Entry rug, guide table, arch, flowers and a functional warm floor lamp.
  floor(3.2,6.0,3.6,8.5,'rug',.055,'#ffffff');
  solid(.55,.15,1.8,1.0,.48,7.5,'#d7b885','wood');pot(1.3,4.9,0,.6);
- fits.select("foyer"); table(1.1,2.8,1.5,.6,.8);pot(.7,2.8,.86,.3);fits.select();hot('guide','小窝导览','guide',[1.1,.95,2.8],[2.5,2.8],[1.7,1.2,.8]);
+ fits.select("foyer"); table(1.1,2.8,1.5,.6,.8);pot(.7,2.8,.86,.3);fits.select();hot('guide',tr('小窝导览'),'guide',[1.1,.95,2.8],[2.5,2.8],[1.7,1.2,.8]);
  // Convenience-store style window counter replaces all downstairs utility/WC rooms.
  table(10,11.3,5.9,.72,1.15);box(5.95,.05,.75,10,1.23,11.3,'#f8eedc','wood');counterTopBounds=new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5)).applyMatrix4(matrix);
  for(let i=0;i<5;i++){const x=7.5+i*1.2;(fits.part?.detail??details).shape('round',material('#c08b59'),.55,.10,.55,x,.86,10.05);soft(.48,.08,.48,x,.93,10.05,'#74afba','fabric');for(const dx of [-.18,.18])for(const dz of [-.18,.18])box(.055,.82,.055,x+dx,.43,10.05+dz,'#79583f');box(.42,.045,.045,x,.35,9.87,'#c6a374');soft(.5,.24,.07,x,1.08,9.82,'#74afba','fabric');blocks.push({x,z:10.05,w:.58,d:.58,bottom:0,top:1.22});
-  life('counter-'+(i+1),'坐在窗边',[x,1.1,10.05],[x,9.05],[.65,.6,.65],0,{kind:'sit',anchor:[x,.97,10.05],yaw:0,duration:0});}
+  life('counter-'+(i+1),tr('坐在窗边'),[x,1.1,10.05],[x,9.05],[.65,.6,.65],0,{kind:'sit',anchor:[x,.97,10.05],yaw:0,duration:0});}
  for(const x of [8.05,10.2,12.25]){(fits.part?.detail??details).shape('round',material('#fff3df'),.18,.23,.18,x,1.37,11.15);(fits.part?.detail??details).shape('round',material('#8c6242'),.13,.012,.13,x,1.49,11.15);box(.055,.08,.07,x+.1,1.38,11.15,'#fff3df');}pot(7.35,11.3,1.26,.22,'#e8d7b9');pot(11.5,11.3,1.26,.22,'#e8d7b9');
  // One open upper studio: north study, central commons, two south-side life zones.
  const upper=3.9;
  floor(6.0,7.0,5.0,.2,'rug',3.912,'#fff7e6',1);
  // A full study with books, desk, soft reading chair and pale green rug.
  fits.select("books"); shelf(3.6,-14.8,upper);shelf(6.3,-14.8,upper);shelf(8.8,-14.8,upper);fits.select();
- hot('books','翻翻书架','articles',[3.6,5.2,-14.58],[3.6,-13.3],[2.3,2.4,.6],1);
+ hot('books',tr('翻翻书架'),'articles',[3.6,5.2,-14.58],[3.6,-13.3],[2.3,2.4,.6],1);
  fits.select("desk"); table(6.3,-11.2,2.5,1.2,.78,upper);box(.32,.035,.25,6.3,4.78,-11.3,'#765039','wood');box(.065,.28,.07,6.3,4.92,-11.4,'#564430');box(.78,.46,.065,6.3,5.18,-11.4,'#3e514e');box(.69,.37,.012,6.3,5.18,-11.36,'#7dc6cb');box(.58,.035,.18,6.3,4.78,-10.9,'#e9dcb8');fits.select();
  fits.select("desk"); for(let i=0;i<3;i++)soft(.43,.045,.3,5.45,4.75+i*.05,-11.15,['#b8c9b2','#e5b66b','#faf0db'][i]);box(.30,.018,.42,7.05,4.76,-11.05,'#fcf5e5');box(.26,.025,.04,7.05,4.79,-11.05,'#5596b0');fits.select();
- fits.select("desk"); for(let i=0;i<3;i++)box(.35-i*.07,.024,.008,6.23,5.26-i*.08,-11.35,'#e8f3da');fits.select();hot('computer','看看项目','projects',[6.3,5.18,-11.35],[6.3,-9.7],[.86,.65,.4],1);
+ fits.select("desk"); for(let i=0;i<3;i++)box(.35-i*.07,.024,.008,6.23,5.26-i*.08,-11.35,'#e8f3da');fits.select();hot('computer',tr('看看项目'),'projects',[6.3,5.18,-11.35],[6.3,-9.7],[.86,.65,.4],1);
  floor(6.6,6,5.5,-10.9,'rug',3.915,'#eff4e9',1);pot(12.9,-14.4,upper,.5);pot(.9,-10,upper,.6);
  // South-west sleeping corner is zoned with a rug and low furniture, without enclosing walls.
  floor(5.4,5.4,3.3,8.7,'rug',3.917,'#fff0d2',1);
@@ -213,10 +233,10 @@ export function buildWorld(scene:T.Scene){
  for(const [x,z]of [[-13.1,6.62],[-10.1,6.62],[-9.4,6.62],[-6.25,6.62],[-5.5,6.62],[-2.1,6.62],[-1.15,6.62],[-13.25,4.7],[-13.25,5.5],[-13.25,6.15],[-1.15,4.65],[-2.3,4.65]]){const size=.46;pot(x,z,upper,size,['#e9d9b4','#ca9966','#8ab7b4'][balconyPots.length%3]);balconyPots.push({x,z,size});}
  fits.select("tea"); table(4.9,-11.2,2.8,1.4,.72,7.64);fits.select(); fits.select("bench");solid(2.8,.2,.85,4.9,8.05,-9.6,'#b8ca92');box(2.8,.55,.13,4.9,8.38,-9.2,'#6b9d69');fits.select();pot(1.1,-9.2,7.64,.65);pot(8.5,-14.5,7.64,.65);
  const lampLight=new T.PointLight('#ffcc79',0,8,2);lampLight.position.set(-3.2,1.8,-7.8);scene.add(lampLight);
- classic=true;solid(.38,.12,.38,-3.2,.06,-7.8,'#6d5138');box(.065,1.65,.065,-3.2,.87,-7.8,'#997242');const lampMat=new T.MeshLambertMaterial({color:'#ffe1a3',emissive:'#ffc76d',emissiveIntensity:0});const shade=new T.Mesh(new T.CylinderGeometry(.28,.43,.5,8),lampMat);shade.position.copy(lampLight.position);legacy.add(shade);classic=false;unique.push(shade);hot('lamp','点亮落地灯','lamp',[-3.2,1.45,-7.8],[-2.4,-6.8],[.9,2,.9]);
+ classic=true;solid(.38,.12,.38,-3.2,.06,-7.8,'#6d5138');box(.065,1.65,.065,-3.2,.87,-7.8,'#997242');const lampMat=new T.MeshLambertMaterial({color:'#ffe1a3',emissive:'#ffc76d',emissiveIntensity:0});const shade=new T.Mesh(new T.CylinderGeometry(.28,.43,.5,8),lampMat);shade.position.copy(lampLight.position);legacy.add(shade);classic=false;unique.push(shade);hot('lamp',tr('点亮落地灯'),'lamp',[-3.2,1.45,-7.8],[-2.4,-6.8],[.9,2,.9]);
  for(const p of [[-13.4,-11.05],[-2,2],[-16,-8],[-20,5],[1,11],[6,11]]){if(p[0]===-13.4)skillPlantBounds=details.measure(()=>pot(p[0],p[1],0,.56,'#d9c18c'));else if(p[0]===6)counterPlantBounds=details.measure(()=>pot(p[0],p[1],0,.7,'#d3a773'));else pot(p[0],p[1],0,.7,p[0]<0?'#d9c18c':'#d3a773');}
  // Veranda table and bench, reachable through living-room garden opening.
-  fits.select("tea");table(-18,-5.8,2.4,1.3,.8);fits.select();chair(-18,-7);chair(-19.6,-5.8,Math.PI/2);chair(-16.4,-5.8,-Math.PI/2); fits.select("bench");solid(2.6,.12,.8,-18,.52,3.7,'#dfb276','wood');for(const x of [-19,-17])box(.15,.5,.6,x,.28,3.7,'#bd8f56','wood');box(2.6,.65,.13,-18,.92,4.05,'#e6bd80','wood');fits.select();hot('bench','坐下来看看湖','bench',[-18,.8,3.7],[-18,2.5],[2.8,.8,1.1]);
+  fits.select("tea");table(-18,-5.8,2.4,1.3,.8);fits.select();chair(-18,-7);chair(-19.6,-5.8,Math.PI/2);chair(-16.4,-5.8,-Math.PI/2); fits.select("bench");solid(2.6,.12,.8,-18,.52,3.7,'#dfb276','wood');for(const x of [-19,-17])box(.15,.5,.6,x,.28,3.7,'#bd8f56','wood');box(2.6,.65,.13,-18,.92,4.05,'#e6bd80','wood');fits.select();hot('bench',tr('坐下来看看湖'),'bench',[-18,.8,3.7],[-18,2.5],[2.8,.8,1.1]);
  // Roof gardens and subtle facade vines give the building its finished silhouette.
  for(const z of [-15,-10,-5,0,5,10])pot(13.5,z,7.64,.5);
  // Planting stays in pots and balcony planters, never as floating green window rectangles.
@@ -224,23 +244,29 @@ export function buildWorld(scene:T.Scene){
  blocks.push({x:.50,z:-4,w:1.1,d:18,bottom:7.64,top:10.2});
  for(const x of [1.8,8.2])for(const z of [-14.3,-8.5])blocks.push({x,z,w:.30,d:.30,bottom:7.64,top:10.6});
  // Garden rebuilt from the approved reference; building and indoor furniture retain their own heights.
- heightBuild.setMode('ground');const garden=createGarden(root,blocks,pickFloors,textures);heightBuild.setMode('furniture');
+ heightBuild.setMode('ground');const garden=createGarden(root,blocks,pickFloors,textures,water.pool);heightBuild.setMode('furniture');
  floor(3.7,1.0,3.7,12.6,'stone',.04);floor(7,8,17.5,-12,'stone',.02); fits.select("tea");table(18,-12,2,1.2,.8);fits.select();chair(18,-14);chair(18,-10,Math.PI);pot(20,-15,0,.65);
  // Life interactions keep navigation roots outside furniture; only the visual pose moves onto it.
  function life(id:string,label:string,at:[number,number,number],approach:Point,bounds:[number,number,number],level:Level,spec:ActivitySpec){hot(id,label,'life',at,approach,bounds,level);hotspots[hotspots.length-1].activity={...spec,anchor:[spec.anchor[0],levelOffset(spec.anchor[1],level),spec.anchor[2]]};}
  hotspots.find(h=>h.id==='bench')!.activity={kind:'sit',anchor:[-18,.58,3.7],yaw:Math.PI,duration:0};
- life('sofa','在沙发坐一会儿',[-7.58,1.03,-7.12],[-7.1,-5.8],[3.94,1.04,1.35],0,{kind:'sit',anchor:[-7.1,.87,-6.75],yaw:0,duration:0});
- life('dining','坐下来吃饭',[4.2,.92,-10.8],[4.2,-8.65],[1.2,.55,1.1],0,{kind:'eat',anchor:[4.2,.54,-9.7],yaw:Math.PI,duration:6});
- life('bed','躺下休息',[3.3,4.9,8.5],[5.35,8.6],[1.8,.55,2.3],1,{kind:'sleep',anchor:[3.3,4.63,8.65],yaw:0,duration:0});
- life('mat','伸个懒腰',[8.1,4.03,6.2],[8.1,8.2],[2.2,.16,3.2],1,{kind:'stretch',anchor:[8.1,3.94,6.2],yaw:Math.PI,duration:6});
- life('roof-seat','在花架下坐一会儿',[4.9,8.35,-9.6],[4.9,-8.35],[2.5,.6,.8],2,{kind:'sit',anchor:[4.9,8.15,-9.6],yaw:Math.PI,duration:0});
+ life('sofa',tr('在沙发坐一会儿'),[-7.58,1.03,-7.12],[-7.1,-5.8],[3.94,1.04,1.35],0,{kind:'sit',anchor:[-7.1,.87,-6.75],yaw:0,duration:0});
+ life('dining',tr('坐下来吃饭'),[4.2,.92,-10.8],[4.2,-8.65],[1.2,.55,1.1],0,{kind:'eat',anchor:[4.2,.54,-9.7],yaw:Math.PI,duration:6});
+ life('bed',tr('躺下休息'),[3.3,4.9,8.5],[5.35,8.6],[1.8,.55,2.3],1,{kind:'sleep',anchor:[3.3,4.63,8.65],yaw:0,duration:0});
+ life('mat',tr('伸个懒腰'),[8.1,4.03,6.2],[8.1,8.2],[2.2,.16,3.2],1,{kind:'stretch',anchor:[8.1,3.94,6.2],yaw:Math.PI,duration:6});
+ life('roof-seat',tr('在花架下坐一会儿'),[4.9,8.35,-9.6],[4.9,-8.35],[2.5,.6,.8],2,{kind:'sit',anchor:[4.9,8.15,-9.6],yaw:Math.PI,duration:0});
  fits.select("table"); box(.65,.07,.5,4.2,.91,-10.9,'#fff3d5');box(.40,.08,.3,4.2,.98,-10.9,'#f0be60');for(const x of [3.7,4.7])box(.15,.24,.15,x,.99,-10.8,'#e3eee1');fits.select();
  // Hanging lanterns and framed trims establish the warm illustrated interior.
  heightBuild.setMode('ground');const roofSwing=createRoofSwing(root,blocks);heightBuild.setMode('furniture');
- life('swing','坐上秋千',[5.5,8.55,8.8],[5.5,10.6],[2.2,1.4,1.2],2,{kind:'swing',anchor:[5.5,8.59,8.8],yaw:0,duration:0});
+ life('swing',tr('坐上秋千'),[5.5,8.55,8.8],[5.5,10.6],[2.2,1.4,1.2],2,{kind:'swing',anchor:[5.5,8.59,8.8],yaw:0,duration:0});
  heightBuild.setMode('ground');const entrancePavilion=addEntryPavilion(root,blocks,textures,glassMaterial);heightBuild.setMode('furniture');
  const lighting=createLighting(root);
- heightBuild.setMode('ground');const lab=createLabBuilding(root,blocks,pickFloors,pickObjects,hotspots,textures,glassMaterial);heightBuild.setMode('furniture');
+ heightBuild.setMode('ground');const lab=createLabBuilding(root,blocks,pickFloors,pickObjects,hotspots,textures,glassMaterial);const lakeside=createLakeside(root,blocks,pickFloors,occluders);heightBuild.setMode('furniture');
+ // On the island keep the follow camera out of the buildings and large tree trunks.
+ for(const b of blocks){
+  if(!offshore(b.z)||b.w<.4||b.d<.4)continue;
+  followObstacles.push(new T.Box3(new T.Vector3(b.x-b.w*.46,.6,b.z-b.d*.46),
+   new T.Vector3(b.x+b.w*.46,b.top,b.z+b.d*.46)));
+ }
  const refinements=addRefinements({box,soft,foliage},false,value=>classic=value,id=>fits.select(id));
  for(const [x,z,y]of [[1,2.7,2.1],[3.3,6.48,5.7]]){box(1.15,.9,.08,x,y,z,'#b78c60','wood');box(.99,.74,.02,x,y,z+.05,'#ece5cb');for(let i=0;i<4;i++)foliage(.18,.22,.018,x-.32+i*.21,y-.12+Math.sin(i)*.16,z+.07,['#a0b96b','#ecc37b','#b6ccd0','#e0a4b5'][i]);}
  function activityEffect(kind:ActivityKind|null,_time:number,_reducedMotion:boolean,blend=1){duvet.visible(!fits.active('bed'));duvet.update(kind==='sleep'?blend:0);roofSwing.update(_time,kind==='swing'?blend:0,_reducedMotion);}
@@ -256,14 +282,14 @@ export function buildWorld(scene:T.Scene){
  for(const [x,z,w,d,l] of [[9.74,10.82,1.21,1.02,1],[2.2,9.9,.95,2.6,2],[8.89,-12.48,.82,2.44,2],[-20.91,-2.98,.92,2.24,0],[9.4,12.84,2.98,1.06,0],[-7.83,6.74,2.34,.54,1],[-11.6,6.74,2.34,.54,1]]){
   blocks.push({x,z,w,d,bottom:WORLD_HEIGHTS[l],top:WORLD_HEIGHTS[l]+1.5});
  }
- life('patio-seat','在茶座歇会儿',[18,.86,-10],[16.97,-10],[.75,1.15,.75],0,{kind:'sit',anchor:[18,.54,-10],yaw:Math.PI,duration:0});
- hot('feed','喂锦鲤','guide',[-18.37,1.03,19.55],[-18.35,18.48],[1.75,1.45,1.24]);
- hot('recipe','翻看今日食谱','guide',[10,1.22,-10.84],[8.1,-10.88],[2.84,1.45,1.48]);
- hot('painting','看看画架上的画','guide',[9.74,5.26,10.68],[9.89,9.83],[1.15,1.85,1.04],1);
- hot('bloom','看看绣球花','guide',[-7.83,4.69,6.68],[-7.68,5.49],[2.22,1.4,.55],1);
+ life('patio-seat',tr('在茶座歇会儿'),[18,.86,-10],[16.97,-10],[.75,1.15,.75],0,{kind:'sit',anchor:[18,.54,-10],yaw:Math.PI,duration:0});
+ hot('feed',tr('喂锦鲤'),'guide',[-18.37,1.03,19.55],[-18.35,18.48],[1.75,1.45,1.24]);
+ hot('recipe',tr('翻看今日食谱'),'guide',[10,1.22,-10.84],[8.1,-10.88],[2.84,1.45,1.48]);
+ hot('painting',tr('看看画架上的画'),'guide',[9.74,5.26,10.68],[9.89,9.83],[1.15,1.85,1.04],1);
+ hot('bloom',tr('看看绣球花'),'guide',[-7.83,4.69,6.68],[-7.68,5.49],[2.22,1.4,.55],1);
  let dusk=false;
  function toggleDusk(){
-  dusk=!dusk;
+  dusk=!dusk;water.twilight(dusk);villa.twilight(dusk);lab.twilight(dusk);lakeside.twilight(dusk);
   sun.position.set(...(dusk?[-38,16,-15]:[-24,42,22]) as [number,number,number]);
   sun.color.set(dusk?'#ffad75':'#fff0d1');sun.intensity=dusk?1.35:2.25;
   hemi.color.set(dusk?'#b7b5ed':'#e3f3ff');hemi.intensity=dusk?1.13:1.6;
@@ -274,10 +300,11 @@ export function buildWorld(scene:T.Scene){
   if(lampOn!==dusk)toggleLamp();
   return dusk;
  }
+ const decorations=addLakeLights(root);
  const salon=installSalon(root,legacy,hotspots,lampLight);
- let clock=0,lampOn=false;
- function animate(dt:number){clock+=dt;for(const d of doors.snapshot()){const proxy=pickObjects.find(p=>p.userData.hotspot===d.id);if(proxy)proxy.position.z=proxy.userData.doorZ+d.progress*(proxy.userData.doorWidth+.12);}garden.animate(dt);textures.water.offset.x=(clock*.004)%1;}
+ let lampOn=false;
+ function animate(dt:number){for(const d of doors.snapshot()){const proxy=pickObjects.find(p=>p.userData.hotspot===d.id);if(proxy)proxy.position.z=proxy.userData.doorZ+d.progress*(proxy.userData.doorWidth+.12);}garden.animate(dt);water.animate(dt);}
  function toggleLamp(){lampOn=!lampOn;salon.light(lampOn);lampMat.emissiveIntensity=lampOn?.8:0;return lampOn;}
- function dispose(){fits.dispose();salon.dispose();const gs=new Set<T.BufferGeometry>(),ms=new Set<T.Material>(),ts=new Set<T.Texture>();root.traverse(o=>{if(o instanceof T.Mesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);if((m instanceof T.MeshLambertMaterial||m instanceof T.MeshBasicMaterial)&&m.map)ts.add(m.map);}}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());Object.values(textures).forEach(t=>ts.add(t));ts.forEach(t=>t.dispose());lighting.dispose();glassReflection.dispose();sun.shadow.dispose();scene.remove(root,sun,sun.target,lampLight,hemi);}
- return {salon,fits,toggleDusk,get dusk(){return dusk},feed:()=>garden.feed(),lab,garden:()=>garden.snapshot(),swing:()=>roofSwing.snapshot(),bed:()=>duvet.snapshot(),root,blocks,occluders,pickFloors,pickObjects,hotspots,animate,toggleLamp,activityEffect,configureShadows,dispose,doors,windows,lighting,get lampOn(){return lampOn},stats:{storeys:{factor:STOREY_FACTOR,design:[...HEIGHTS],floors:[...WORLD_HEIGHTS]},entrancePavilion,roofGarden,garden:garden.stats,landscape:landscape.stats,stairRails:stairRails.map(r=>({...r,segments:r.segments.map(segment=>segment.map(point=>[point[0],raiseY(point[1]),point[2]]))})),chairPlacements,balcony:{seating:0,pots:balconyPots},kitchen:{counterMaxX:12,fridgeMinX:12.2,gap:.2},refinements,staticInstances:[...batches.values()].reduce((n,v)=>n+v.length,0),staticBatches:instanced.length,furniture:{skillShelf:{x:-11.7,z:-11.45,w:2.2,d:.45,plant:{min:skillPlantBounds.min.toArray(),max:skillPlantBounds.max.toArray()}},counterTop:{min:counterTopBounds.min.toArray(),max:counterTopBounds.max.toArray()},counterPlant:{min:counterPlantBounds.min.toArray(),max:counterPlantBounds.max.toArray()}},floorSurfaces:pickFloors.map(f=>({level:f.userData.level,stair:f.userData.stair??null}))}};
+ function dispose(){decorations.dispose();villa.dispose();lab.kit.dispose();lakeside.dispose();fits.dispose();salon.dispose();const gs=new Set<T.BufferGeometry>(),ms=new Set<T.Material>(),ts=new Set<T.Texture>();root.traverse(o=>{if(o instanceof T.InstancedMesh)o.dispose();if(o instanceof T.Mesh){gs.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);if((m instanceof T.MeshLambertMaterial||m instanceof T.MeshBasicMaterial)&&m.map)ts.add(m.map);}}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());Object.values(textures).forEach(t=>ts.add(t));ts.forEach(t=>t.dispose());lighting.dispose();glassReflection.dispose();sun.shadow.dispose();scene.remove(root,sun,sun.target,lampLight,hemi);}
+ return {decorations,salon,fits,lakeside,villa,followView,followObstacles,toggleDusk,get dusk(){return dusk},feed:()=>garden.feed(),lab,garden:()=>garden.snapshot(),swing:()=>roofSwing.snapshot(),bed:()=>duvet.snapshot(),root,blocks,occluders,pickFloors,pickObjects,hotspots,animate,toggleLamp,activityEffect,configureShadows,dispose,doors,windows,lighting,get lampOn(){return lampOn},stats:{storeys:{factor:STOREY_FACTOR,design:[...HEIGHTS],floors:[...WORLD_HEIGHTS]},entrancePavilion,roofGarden,garden:garden.stats,landscape:landscape.stats,stairRails:stairRails.map(r=>({...r,segments:r.segments.map(segment=>segment.map(point=>[point[0],raiseY(point[1]),point[2]]))})),chairPlacements,balcony:{seating:0,pots:balconyPots},kitchen:{counterMaxX:12,fridgeMinX:12.2,gap:.2},refinements,staticInstances:[...batches.values()].reduce((n,v)=>n+v.length,0),staticBatches:instanced.length,furniture:{skillShelf:{x:-11.7,z:-11.45,w:2.2,d:.45,plant:{min:skillPlantBounds.min.toArray(),max:skillPlantBounds.max.toArray()}},counterTop:{min:counterTopBounds.min.toArray(),max:counterTopBounds.max.toArray()},counterPlant:{min:counterPlantBounds.min.toArray(),max:counterPlantBounds.max.toArray()}},floorSurfaces:pickFloors.map(f=>({level:f.userData.level,stair:f.userData.stair??null}))}};
 }

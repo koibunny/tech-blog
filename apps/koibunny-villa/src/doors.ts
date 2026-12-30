@@ -1,3 +1,4 @@
+import {tr} from './i18n';
 import * as T from 'three';
 import type {Block,Point} from './navigation';
 import type {Level} from './floors';
@@ -25,6 +26,6 @@ export function createDoors(root:T.Group,blocks:Block[],glass:T.Material){
  function toggle(id:string,p:Point){const d=doors.find(d=>d.spec.id===id);if(!d)return 'missing';if(d.open&&Math.abs(p[0]-d.block.x)<d.block.w/2+.5&&Math.abs(p[1]-d.block.z)<d.block.d/2+.5)return 'occupied';
   d.open=!d.open;if(!d.open&&!d.blocked){blocks.push(d.block);d.blocked=true;revision++;}return d.open?'opening':'closing';}
  function animate(dt:number,reducedMotion=false){for(const d of doors){const target=d.open?1:0;d.progress=T.MathUtils.clamp(d.progress+Math.sign(target-d.progress)*dt*(reducedMotion?20:2),0,1);d.leaf.position.x=-d.progress*(d.spec.width+.12);if(d.progress===1&&d.blocked&&d.open){const i=blocks.indexOf(d.block);if(i>=0)blocks.splice(i,1);d.blocked=false;revision++;}}}
- function label(id:string){const d=doors.find(d=>d.spec.id===id)!;return (d.open?'关闭':'打开')+d.spec.name;}
+ function label(id:string){const d=doors.find(d=>d.spec.id===id)!;return (d.open?tr('关闭'):tr('打开'))+d.spec.name;}
  return {add,approach,toggle,animate,label,get revision(){return revision},snapshot:()=>doors.map(d=>({id:d.spec.id,open:d.open,progress:d.progress,blocked:d.blocked,level:d.spec.level,at:[d.spec.x,d.spec.z]}))};
 }

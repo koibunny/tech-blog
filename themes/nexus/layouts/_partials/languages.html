@@ -1,0 +1,18 @@
+{{ if not .IsHome }}
+<details class="language-menu" data-language-menu>
+  <summary aria-label="{{ T "language" }} · {{ site.Language.Label }}" title="{{ T "language" }}">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+    </svg>
+    {{ T "shortLanguage" }} <span aria-hidden="true">▾</span>
+  </summary>
+{{ end }}
+  <nav {{ if .IsHome }}class="home-languages" data-language-menu {{ end }}aria-label="{{ T "language" }}">
+    {{- $page := . }}
+    {{- range hugo.Sites }}
+      {{- $target := .Home }}
+      {{- with where $page.AllTranslations "Lang" .Language.Lang }}{{ $target = index . 0 }}{{ end }}
+      <a lang="{{ .Language.Locale }}" hreflang="{{ .Language.Locale }}" href="{{ $target.RelPermalink }}"{{ if eq .Language.Lang $page.Lang }} aria-current="true"{{ end }}>{{ .Language.Label }}</a>
+    {{- end }}
+  </nav>
+{{ if not .IsHome }}</details>{{ end }}

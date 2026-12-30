@@ -1,19 +1,39 @@
-import {createNavigation,floorHeight,type Block,type Point} from './navigation';
+import {createNavigation,floorHeight,STEP,RADIUS,type Block,type Point} from './navigation';
+import {ISLAND,LAWN_RADIUS,onMainland,onIsland,offshore,onPier,PIER} from './garden-layout';
 import {HEIGHTS} from './storeys';
-import {labFloors,labLevel,labHeight,labIndex,labInterior,labGroundAccess} from './lab-config';
+import {labFloors,labLevel,labHeight,labIndex,labInterior} from './lab-config';
 export type Level=number;
 export interface Place{point:Point;level:Level;stair:0|1|null}
 export {HEIGHTS};
 export const place=(point:Point,level:Level=0,stair:0|1|null=null):Place=>({point:[...point],level,stair});
 export function height(p:Place):number{if(p.stair!==null){const t=Math.max(0,Math.min(1,(8-p.point[1])/8));return HEIGHTS[p.stair]+t*(HEIGHTS[p.stair+1]-HEIGHTS[p.stair]);}return p.level>=3?labHeight(labIndex(p.level)):p.level===0?floorHeight(...p.point):HEIGHTS[p.level];}
 export function createFloors(blocks:Block[]){
+ // Grow only the ground grid, keeping the original grid alignment at narrow doors.
+ const west=-27.1;
+ const groundBounds={x0:west-Math.ceil((LAWN_RADIUS+west)/STEP)*STEP,x1:LAWN_RADIUS,z0:PIER.end,z1:LAWN_RADIUS};
  const allowed=(level:Level,p:Point)=>{const[x,z]=p;
   if(level>=3)return labInterior(p);
-  if(level===0)return(x>=-27.1&&x<=27&&z>=-16.6&&z<=29.4||labGroundAccess(p))&&!(x>10.05&&x<13.35&&z>-.05&&z<8.35);
+  if(level===0){
+   return (onMainland(x,z,RADIUS)||onPier(x,z))&&!(x>10.05&&x<13.35&&z>-.05&&z<8.35);
+  }
   const main=x>=.45&&x<=13.55&&z>=-15.55&&z<=11.55,gallery=level===1&&x>=-1.35&&x<=.45&&z>=-11.55&&z<=6.75,balcony=level===1&&x>=-13.55&&x<=.45&&z>=4.35&&z<=6.75;
   return(main||gallery||balcony)&&!(x>10.05&&x<13.35&&z>-.05&&z<8.35);
  };
- const layers=[0,1,2,...labFloors.slice(1).map((_,i)=>labLevel(i+1))].map(level=>{const y=level>=3?labHeight(labIndex(level)):HEIGHTS[level],active=blocks.filter(b=>(b.bottom??0)<y+1.85&&(b.top??3)>y+.08);return createNavigation(active,{allowed:p=>allowed(level,p),water:level===0,bounds:level===0||level>=3?{x0:-27.1,x1:43,z0:-16.6,z1:43}:undefined});});
+ const layers=[0,1,2,...labFloors.slice(1).map((_,i)=>labLevel(i+1))].map(level=>{
+  const y=level>=3?labHeight(labIndex(level)):HEIGHTS[level];
+  const active=blocks.filter(b=>(b.bottom??0)<y+1.85&&(b.top??3)>y+.08);
+  const bounds=level===0?groundBounds:level>=3?{x0:west,x1:43,z0:PIER.shore,z1:43}:undefined;
+  const grid=createNavigation(level===0?active.filter(b=>!offshore(b.z)):active,{allowed:p=>allowed(level,p),water:level===0,bounds});
+  if(level!==0)return grid;
+  // Separate grids keep failed cross-lake clicks constant-time, even from the far shore.
+  const rx=ISLAND.rx*ISLAND.scale,rz=ISLAND.rz*ISLAND.scale;
+  const island=createNavigation(active.filter(b=>offshore(b.z)),{water:false,allowed:([x,z])=>onIsland(x,z,RADIUS),
+   bounds:{x0:ISLAND.x-rx,x1:ISLAND.x+rx,z0:ISLAND.z-rz,z1:ISLAND.z+rz}});
+  const gridAt=(p:Point)=>offshore(p[1])?island:grid;
+  return {free:(p:Point)=>gridAt(p).free(p),cellCount:grid.cellCount+island.cellCount,
+   line:(a:Point,b:Point)=>gridAt(a)===gridAt(b)&&gridAt(a).line(a,b),
+   path:(a:Point,b:Point)=>gridAt(a)===gridAt(b)?gridAt(a).path(a,b):null};
+ });
  const endpoint=(s:0|1,top:boolean)=>place([11.7,top?-.8:8.8],s+(top?1:0));
  const ramp=(s:0|1,top:boolean)=>place([11.7,top?0:8],s,s);
  function flat(a:Place,b:Place):Place[]|null{return layers[a.level]?.path(a.point,b.point)?.map(p=>place(p,a.level))??null;}

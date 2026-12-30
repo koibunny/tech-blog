@@ -14,7 +14,21 @@ export default defineConfig({
         tag + '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><meta name="referrer" content="strict-origin-when-cross-origin">');
     }
   }],
-  build: { rollupOptions: { input: { main: 'index.html', lab: 'lab.html' } } },
+  build: {
+    rolldownOptions: {
+      input: { main: 'index.html', lab: 'lab.html' },
+      // Cache the WebGL renderer independently when the villa layout changes.
+      output: {
+        codeSplitting: {
+          groups: [{
+            name: 'three-renderer',
+            test: /[\\/]three[\\/]build[\\/]three\.module\.js$/,
+            includeDependenciesRecursively: false
+          }]
+        }
+      }
+    }
+  },
   server: {
     host: '127.0.0.1',
     cors: false,

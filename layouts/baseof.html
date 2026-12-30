@@ -18,7 +18,7 @@
   {{ partial "head.html" . }}
 </head>
 <body class="kind-{{ .Kind }}{{ if .IsHome }} is-home{{ end }}">
-  <a class="skip-link" href="#main">跳到主要内容</a>
+  <a class="skip-link" href="#main">{{ T "skipMain" }}</a>
 
   {{ partial "welcome.html" . }}
 
@@ -30,7 +30,7 @@
       {{ partial "header.html" . }}
     </header>
 
-    <main id="main" class="site-main">
+    <main id="main" class="site-main" data-copy="{{ T "copy" }}" data-copied="{{ T "copied" }}" data-failed="{{ T "copyFailed" }}">
       {{ block "main" . }}{{ end }}
     </main>
 

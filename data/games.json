@@ -1,0 +1,47 @@
+[
+  {
+    "id": "diner",
+    "title": "巷口小馆",
+    "genre": "餐厅经营",
+    "translations": {
+      "en": {
+        "title": "Corner Diner",
+        "genre": "Restaurant sim"
+      },
+      "ja": {
+        "title": "路地裏の食堂",
+        "genre": "レストラン経営"
+      }
+    }
+  },
+  {
+    "id": "forest",
+    "title": "森林救援队",
+    "genre": "策略塔防",
+    "translations": {
+      "en": {
+        "title": "Forest Rescue",
+        "genre": "Tower defense"
+      },
+      "ja": {
+        "title": "森の救助隊",
+        "genre": "タワーディフェンス"
+      }
+    }
+  },
+  {
+    "id": "hotpot",
+    "title": "旋转火锅店",
+    "genre": "限时配餐",
+    "translations": {
+      "en": {
+        "title": "Hot Pot Express",
+        "genre": "Timed cooking"
+      },
+      "ja": {
+        "title": "回転火鍋",
+        "genre": "時間制限クッキング"
+      }
+    }
+  }
+]

@@ -7,8 +7,8 @@
   {{- $isProject := eq .Section "projects" -}}
   {{- $dateFormat := site.Params.dateFormat | default "2006年1月2日" -}}
   <div class="wrap page-pad">
-    <nav class="breadcrumb" aria-label="面包屑">
-      <a href="{{ site.Home.RelPermalink }}">首页</a>
+    <nav class="breadcrumb" aria-label="{{ T "breadcrumb" }}">
+      <a href="{{ site.Home.RelPermalink }}">{{ T "navHome" }}</a>
       <span class="sep" aria-hidden="true">/</span>
       {{- $section := .CurrentSection -}}
       {{- if and $section (ne $section.RelPermalink site.Home.RelPermalink) }}
@@ -23,7 +23,7 @@
     <div class="article-grid">
       <article class="article">
         <header class="article-header">
-          <p class="eyebrow">{{ if $isProject }}项目{{ else }}文章{{ end }}</p>
+          <p class="eyebrow">{{ if $isProject }}{{ T "project" }}{{ else }}{{ T "article" }}{{ end }}</p>
           <h1 class="article-title">{{ .Title }}</h1>
           {{- with .Description }}
           <p class="article-lead">{{ . }}</p>
@@ -34,9 +34,9 @@
             <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ time.Format $dateFormat .Date }}</time>
             <span class="sep" aria-hidden="true">·</span>
             {{- end }}
-            <span>{{ .ReadingTime }} 分钟阅读</span>
+            <span>{{ printf (T "readTime") .ReadingTime }}</span>
             <span class="sep" aria-hidden="true">·</span>
-            <span>{{ .WordCount }} 字</span>
+            <span>{{ printf (T "wordCount") .WordCount }}</span>
           </div>
 
           {{- if $isProject }}
@@ -45,8 +45,8 @@
             {{- with .Params.stack }}
             <ul class="stack">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
             {{- end }}
-            {{- with .Params.repo }}<a class="btn btn-sm svg-button" href="{{ . }}" target="_blank" rel="noopener">{{ partial "button-frame.html" (dict "id" "project-source" "variant" "cream") }}<span class="button-content">源码<span aria-hidden="true"> ↗</span></span></a>{{ end }}
-            {{- with .Params.demo }}<a class="btn btn-sm svg-button" href="{{ . }}" target="_blank" rel="noopener">{{ partial "button-frame.html" (dict "id" "project-demo" "variant" "gold") }}<span class="button-content">演示<span aria-hidden="true"> ↗</span></span></a>{{ end }}
+            {{- with .Params.repo }}<a class="btn btn-sm svg-button" href="{{ . }}" target="_blank" rel="noopener">{{ partial "button-frame.html" (dict "id" "project-source" "variant" "cream") }}<span class="button-content">{{ T "source" }}<span aria-hidden="true"> ↗</span></span></a>{{ end }}
+            {{- with .Params.demo }}<a class="btn btn-sm svg-button" href="{{ . }}" target="_blank" rel="noopener">{{ partial "button-frame.html" (dict "id" "project-demo" "variant" "gold") }}<span class="button-content">{{ T "demo" }}<span aria-hidden="true"> ↗</span></span></a>{{ end }}
           </div>
           {{- end }}
         </header>
@@ -59,17 +59,17 @@
           {{- $tags := .GetTerms "tags" -}}
           {{- if $tags }}
           <div class="article-tags">
-            <span class="article-tags-label">标签</span>
+            <span class="article-tags-label">{{ T "navTags" }}</span>
             {{ partial "terms.html" (dict "page" . "taxonomy" "tags") }}
           </div>
           {{- end }}
           <p class="article-updated">
             {{- if not .Lastmod.IsZero }}
-            最后更新：<time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ time.Format $dateFormat .Lastmod }}</time>
+            {{ T "updated" }}<time datetime="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">{{ time.Format $dateFormat .Lastmod }}</time>
             {{- end }}
             {{- with .GitInfo }}
             <span class="sep" aria-hidden="true">·</span>
-            <span title="{{ .Subject }}（{{ .AuthorName }}）">提交 {{ .AbbreviatedHash }}</span>
+            <span title="{{ .Subject }}（{{ .AuthorName }}）">{{ T "commit" }} {{ .AbbreviatedHash }}</span>
             {{- end }}
           </p>
         </footer>

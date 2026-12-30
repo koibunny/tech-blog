@@ -45,6 +45,9 @@
 
 {{- with .file -}}
   {{- $url = . | relURL -}}
+  {{- if and (hasPrefix . "play/koibunny-villa/") (ne $site.Language.Lang "zh-cn") -}}
+    {{- $url = printf "%s%slang=%s" $url (cond (in . "?") "&" "?") $site.Language.Lang -}}
+  {{- end -}}
 {{- end -}}
 
 {{- return $url -}}

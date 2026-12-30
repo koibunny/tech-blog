@@ -1,17 +1,17 @@
 {{ define "main" }}
   <div class="wrap page-pad error-page">
     <p class="eyebrow">Error / 404</p>
-    <h1 class="page-head-title error-title">页面走丢了</h1>
-    <p class="page-head-lead">这个地址没有对应的页面。可能是链接过期，或者我把它改名了。</p>
+    <h1 class="page-head-title error-title">{{ T "errorTitle" }}</h1>
+    <p class="page-head-lead">{{ T "errorText" }}</p>
 
     <div class="error-card">
-      <p class="error-card-title"><span aria-hidden="true">🐰</span> 这个洞里没有内容</p>
+      <p class="error-card-title"><span aria-hidden="true">🐰</span> {{ T "errorCard" }}</p>
       <pre class="terminal-body error-terminal"><code><span class="tl tl-cmd"><span class="tl-prompt">~ $</span> curl -I <span data-404-path>/404.html</span></span><span class="tl tl-out">HTTP/2 404</span><span class="tl tl-out">content-type: text/html; charset=utf-8</span></code></pre>
     </div>
 
     <div class="hero-actions">
-      <a class="btn btn-primary svg-button" href="{{ site.Home.RelPermalink }}">{{ partial "button-frame.html" (dict "id" "error-home" "variant" "gold") }}<span class="button-content">回到首页</span></a>
-      <a class="btn svg-button" href="{{ partial "site-url.html" (dict "site" site "pageRef" "posts") }}">{{ partial "button-frame.html" (dict "id" "error-posts" "variant" "cream") }}<span class="button-content">浏览文章</span></a>
+      <a class="btn btn-primary svg-button" href="{{ site.Home.RelPermalink }}">{{ partial "button-frame.html" (dict "id" "error-home" "variant" "gold") }}<span class="button-content">{{ T "goHome" }}</span></a>
+      <a class="btn svg-button" href="{{ partial "site-url.html" (dict "site" site "pageRef" "posts") }}">{{ partial "button-frame.html" (dict "id" "error-posts" "variant" "cream") }}<span class="button-content">{{ T "browseNotes" }}</span></a>
     </div>
   </div>
 {{ end }}
